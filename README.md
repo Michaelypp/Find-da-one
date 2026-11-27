@@ -10,7 +10,9 @@
 
 支持 eBay（一口价 / 拍卖 / 成交价）、Mercari、COMC、Sportlots、Fanatics Collect、MySlabs、SportsCardsPro（行情）、谷歌购物。
 
-还有“本地个人卖家”一栏：Facebook Marketplace、OfferUp、Craigslist（圣克鲁兹/蒙特雷、旧金山湾区）、Reddit r/sportscardsale、Whatnot、Mercari，专门找别人打包甩卖的收藏。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
+还有“本地个人卖家”一栏：Facebook Marketplace、OfferUp、Craigslist（圣克鲁兹/蒙特雷、旧金山湾区）、Reddit r/sportscardsale、Whatnot、Mercari，专门找别人打包甩卖的收藏。
+
+“Yard sale / 遗产甩卖”一栏：EstateSales.net、EstateSales.org、Craigslist 车库甩卖、Yard Sale Treasure Map、圣克鲁兹全市车库甩卖周末（默认圣克鲁兹附近）。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
 
 ## 怎么用
 
