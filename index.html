@@ -214,17 +214,18 @@ const HUNTS=[
   {id:"auc",name:"快结束的 1/1 拍卖",def:150,desc:"1/1 大多走拍卖，快结束还没人出价的最容易捡漏。",
    q:"(\"1/1\",\"1 of 1\",superfractor,\"printing plate\")",needBrand:true,plain:"",comc:"",onlyAuction:true,
    tip:"设好你的最高出价，最后一分钟再出。"},
-  {id:"yard",yard:true,name:"Yard sale / 遗产甩卖（线下）",desc:"周末的车库甩卖和遗产甩卖（estate sale），老收藏常常整箱几块钱卖。默认是圣克鲁兹附近。",
-   tip:"早点去，带现金；直接问卖家 “Any sports cards or basketball cards?”。遗产甩卖页面可以先看照片，找写着 cards、collectibles、memorabilia 的。"},
+  {id:"yard",yard:true,name:"Yard sale / 遗产甩卖（线下逛逛）",desc:"周末附近的车库甩卖、搬家甩卖和遗产甩卖（estate sale），不光是卡，什么都能淘。默认是圣克鲁兹附近。",
+   tip:"早点去，带现金和零钱；想找卡就直接问 “Any sports cards?”。遗产甩卖页面可以先看照片再决定去不去。"},
   {id:"local",local:true,name:"本地个人卖家（Facebook 那种）",desc:"有人搬家、清库存、家里老人留下的收藏打包卖，常常一大箱几十块，最容易捡漏。也包括 Reddit、Whatnot 上的个人卖家。",
    tip:"本地见面选公共场所，先看卡再付钱；网上和陌生人交易一定用 PayPal G&S，别用 F&F。"}
 ];
 const YARD=[
+  ["Craigslist 圣克鲁兹车库甩卖","https://sfbay.craigslist.org/search/scz/gms"],
   ["EstateSales.net 圣克鲁兹","https://www.estatesales.net/CA/Santa-Cruz/95060"],
   ["EstateSales.org 圣克鲁兹","https://estatesales.org/estate-sales/ca/santa-cruz/95060"],
-  ["Craigslist 车库甩卖·圣克鲁兹/蒙特雷","https://monterey.craigslist.org/search/gms?query=cards"],
-  ["Craigslist 车库甩卖·湾区","https://sfbay.craigslist.org/search/gms?query=sports%20cards"],
-  ["Facebook 搜 garage sale cards","https://www.facebook.com/marketplace/search/?query=garage%20sale%20sports%20cards"],
+  ["Craigslist 蒙特雷/卡梅尔","https://monterey.craigslist.org/search/gms"],
+  ["Craigslist 旧金山湾区","https://sfbay.craigslist.org/search/gms"],
+  ["Facebook 搜 yard sale","https://www.facebook.com/marketplace/search/?query=yard%20sale"],
   ["Yard Sale Treasure Map","https://yardsaletreasuremap.com/"],
   ["圣克鲁兹全市车库甩卖周末","https://www.santacruzca.gov/Government/City-Departments/Public-Works/Resource-Recovery/Recycling-and-Waste-Reduction/Citywide-Garage-Sale-Weekend"]
 ];
