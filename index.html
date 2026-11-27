@@ -22,7 +22,7 @@ h1 span{color:var(--red)}
 h2{font:700 22px/1.25 "Noto Sans SC",sans-serif;margin:0 0 12px}
 .lead{color:var(--mute);margin:0;max-width:64ch}
 .panel{background:var(--card);border-radius:14px;padding:18px 20px}
-.set{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:end}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:end}
 @media(max-width:860px){.set{grid-template-columns:minmax(0,1fr)}}
 label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
 input[type=text],input[type=number]{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -37,7 +37,8 @@ input[type=text],input[type=number]{width:100%;font-family:inherit;font-size:16p
 .hunt{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
 .hunt header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hunt h3{margin:0;font:700 19px/1.3 "Noto Sans SC",sans-serif}
-.price{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap}
+.price{display:flex;align-items:center;gap:4px;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap}
+.price input{width:84px;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--red);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .hunt p{margin:0;color:var(--mute);font-size:14px}
 .who{font-weight:700;font-size:15px;margin-top:4px}
 .links{display:flex;flex-wrap:wrap;gap:6px}
@@ -59,15 +60,11 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <body>
 <header class="band">
   <h1>篮球卡<span>捡漏</span>猎手</h1>
-  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖。只搜篮球，默认只要 Topps / Bowman。</p>
+  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
 </header>
 
 <main class="band" style="padding-top:0">
   <form class="panel set" id="f">
-    <div>
-      <label for="max">最高价格（不含运费）</label>
-      <div class="range"><input type="range" id="max" min="10" max="500" step="5" value="150"><b id="maxv">$150</b></div>
-    </div>
     <div>
       <label for="who">只看某个球员（可留空）</label>
       <input type="text" id="who" placeholder="比如 Kawhi Leonard">
@@ -75,7 +72,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <div class="opts">
       <label class="opt"><input type="checkbox" id="topps" checked> 只要 Topps / Bowman</label>
       <label class="opt"><input type="checkbox" id="us"> 只看美国卖家</label>
-      <label class="opt"><input type="checkbox" id="pro" checked> 排除大学 / G 联赛 / OTE</label>
+      <label class="opt"><input type="checkbox" id="pro" checked> 排除大学 / G 联赛 / OTE / 女篮联赛</label>
+      <label class="opt"><input type="checkbox" id="recent" checked> 只要 2023 年以后的卡</label>
     </div>
   </form>
 
@@ -129,14 +127,16 @@ const sm=tx.match(/\+\s*\$\s*([0-9,.]+)\s*(shipping|delivery)/i);if(sm)sh=num(sm
 const t=Math.round((p+sh)*100)/100;
 const tags=[];
 const red=/redemp/i.test(ti)&&!/rookie redemption|BRR-/i.test(ti);
-const one=/(^|[^0-9])1\s*\/\s*1([^0-9]|$)|1 of 1|one of one|superfractor|printing plate/i.test(ti)&&!/\/\s*[2-9][0-9]*\b/.test(ti.replace(/1\s*\/\s*1/g,''));
+const ts=ti.replace(/(19|20)[0-9]{2}\s*[-\/]\s*[0-9]{2,4}/g,' ');
+const one=/(^|[^0-9])1\s*\/\s*1([^0-9]|$)|1 of 1|one of one|superfractor|printing plate/i.test(ts)&&!/\/\s*[2-9][0-9]*\b/.test(ts.replace(/1\s*\/\s*1/g,''));
+const yr=(ti.match(/(19|20)[0-9]{2}/)||['0'])[0];const recent=+yr>=2023;
 if(red)tags.push('兑换卡');
 if(/printing plate/i.test(ti))tags.push('印刷版');
 if(/superfractor/i.test(ti))tags.push('SuperFractor');
 if(one)tags.push('1/1');
 const fake=/foil ?fractor/i.test(ti)&&t<20;
 if(fake)tags.push('疑似标错');
-rows.push({ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,one:one,fake:fake,tags:tags});
+rows.push({ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,one:one,fake:fake,recent:recent,tags:tags});
 });
 const ref=rows.filter(r=>!r.fake).map(r=>r.t).sort((x,y)=>x-y);
 const med=ref.length?ref[Math.floor(ref.length/2)]:0;
@@ -161,9 +161,10 @@ const p=document.createElement('div');p.textContent=info;p.style.cssText='color:
 const sel=document.createElement('select');sel.style.cssText='margin-bottom:8px;padding:6px;font-size:14px;';
 [['all','全部'],['one','只看 1/1'],['red','只看兑换卡'],['real','隐藏疑似标错']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.append(op);});
 sel.value='real';box.append(sel);
+const lab=document.createElement('label');lab.style.cssText='display:inline-flex;gap:6px;align-items:center;margin:0 0 8px 12px;';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;lab.append(cb,document.createTextNode('只看 2023 年以后的卡'));box.append(lab);
 const tb=document.createElement('table');tb.style.cssText='width:620px;max-width:100'+String.fromCharCode(37)+';border-collapse:collapse;';box.append(tb);
 const draw=()=>{tb.innerHTML='';const v=sel.value;
-const list=rows.filter(r=>v==='all'||(v==='one'&&r.one&&!r.fake)||(v==='red'&&r.red)||(v==='real'&&!r.fake));
+const list=rows.filter(r=>(!cb.checked||r.recent)&&(v==='all'||(v==='one'&&r.one&&!r.fake)||(v==='red'&&r.red)||(v==='real'&&!r.fake)));
 if(!list.length){const tr=tb.insertRow();tr.insertCell().textContent='这一页没有符合的卡。';return;}
 list.forEach(r=>{const tr=tb.insertRow();tr.style.borderBottom='1px solid rgb(230,230,230)';if(r.deal)tr.style.background='rgb(255,236,236)';
 const c1=tr.insertCell();c1.style.cssText='padding:6px 8px 6px 0;white-space:nowrap;font-weight:700;vertical-align:top;';c1.textContent='$'+r.t;
@@ -171,7 +172,7 @@ const c2=tr.insertCell();c2.style.cssText='padding:6px 0;vertical-align:top;';
 r.tags.forEach(g=>{const d=document.createElement('span');d.textContent=g;const bad=g==='疑似标错';const hot=g==='便宜';d.style.cssText='display:inline-block;margin:0 4px 2px 0;padding:0 6px;border-radius:6px;font-size:12px;font-weight:700;'+(bad?'background:rgb(235,235,235);color:rgb(110,110,110);':hot?'background:rgb(215,20,26);color:white;':'background:rgb(255,236,236);color:rgb(215,20,26);');c2.append(d);});
 const a=document.createElement('a');a.href=r.u;a.target='_blank';a.rel='noopener';a.textContent=r.ti;a.style.cssText='display:block;color:rgb(20,60,180);';c2.append(a);
 const s=document.createElement('div');s.style.cssText='color:rgb(120,120,120);font-size:12px;';s.textContent='卡价 $'+r.p+(r.sh?' + 运费 $'+r.sh:' · 包邮或运费另算');c2.append(s);});};
-sel.onchange=draw;draw();document.body.append(box);
+sel.onchange=draw;cb.onchange=draw;draw();document.body.append(box);
 })();</script>
 
 <script>
@@ -179,7 +180,7 @@ sel.onchange=draw;draw();document.body.append(box);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HUNTS=[
-  {id:"red",name:"便宜兑换签字卡",def:50,desc:"2025-26 赛季、签字卡的兑换卡。最便宜的十几块，Bronny、杨瀚森这种三四十块。",
+  {id:"red",name:"便宜兑换签字卡",def:50,hasYear:true,desc:"2025-26 赛季、签字卡的兑换卡。最便宜的十几块，Bronny、杨瀚森这种三四十块。",
    q:"(redemption,redemp) (auto,autograph,autographs,signature,signatures,ink,marks,signs) (2025-26,2025)",needBrand:false,plain:"redemption auto",comc:"redemption",
    tip:"打开后看图：码没刮开、标题不是 “Rookie Redemption”。"},
   {id:"plate",name:"印刷版 1/1",def:60,desc:"最便宜的真 1/1。冷门球员 $25 起，名宿签字的印刷版 $40 左右。",
@@ -195,20 +196,22 @@ const HUNTS=[
    q:"(\"1/1\",\"1 of 1\",superfractor,\"printing plate\")",needBrand:true,plain:"",comc:"",onlyAuction:true,
    tip:"设好你的最高出价，最后一分钟再出。"}
 ];
-const DEF={max:150,who:"",topps:true,us:false,pro:true};
+const DEF={max:{},who:"",topps:true,us:false,pro:true,recent:true};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem("hunter2")||"null");if(s)st={...DEF,...s};}catch(e){}
-const load=()=>{$("max").value=st.max;$("who").value=st.who;$("topps").checked=st.topps;$("us").checked=st.us;$("pro").checked=st.pro;};
-const read=()=>({max:+$("max").value,who:$("who").value.trim(),topps:$("topps").checked,us:$("us").checked,pro:$("pro").checked});
+const load=()=>{$("who").value=st.who;$("recent").checked=st.recent;$("topps").checked=st.topps;$("us").checked=st.us;$("pro").checked=st.pro;};
+const read=()=>({max:st.max,who:$("who").value.trim(),topps:$("topps").checked,us:$("us").checked,pro:$("pro").checked,recent:$("recent").checked});
+const lim=h=>+(st.max[h.id]||h.def);
 
 const ebay=(h,o,mode)=>{
   let q=(o.who?o.who+" ":"")+h.q;
+  if(o.recent&&!h.hasYear)q+=" (2023,2024,2025,2026,2023-24,2024-25,2025-26,2026-27)";
   if(o.topps){if(h.needBrand)q+=" (topps,bowman)";q+=" -panini -prizm -leaf -\"wild card\" -digital";}
   q+=" -reprint -custom -rp -break -\"pick your\"";
-  if(o.pro)q+=" -university -ote -overtime -\"g league\" -mcdonald's";
+  if(o.pro)q+=" -university -ote -overtime -\"g league\" -mcdonald's -wnba -athletes -ncaa";
   const p=new URLSearchParams({_nkw:q,_sacat:"261328",Sport:"Basketball",_ipg:"240"});
-  if(mode==="buy"){p.set("LH_BIN","1");p.set("_sop","15");p.set("_udhi",o.max);}
-  if(mode==="auc"){p.set("LH_Auction","1");p.set("_sop","1");p.set("_udhi",o.max);}
+  if(mode==="buy"){p.set("LH_BIN","1");p.set("_sop","15");p.set("_udhi",lim(h));}
+  if(mode==="auc"){p.set("LH_Auction","1");p.set("_sop","1");p.set("_udhi",lim(h));}
   if(mode==="sold"){p.set("LH_Sold","1");p.set("LH_Complete","1");p.set("_sop","13");}
   if(o.us)p.set("LH_PrefLoc","1");
   return "https://www.ebay.com/sch/i.html?"+p.toString();
@@ -226,14 +229,14 @@ const other=(h,o)=>{
 const A=(href,text,cls)=>`<a${cls?' class="'+cls+'"':""} href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
 const render=()=>{
-  const o=read();st=o;$("maxv").textContent="$"+o.max;
+  const o=read();st=o;
   try{localStorage.setItem("hunter2",JSON.stringify(o));}catch(e){}
   $("hunts").innerHTML=HUNTS.map(h=>{
     let links="";
     if(h.onlyAuction)links=A(ebay(h,o,"auc"),"eBay 拍卖·快结束","buy");
     else{links=A(ebay(h,o,"buy"),"eBay 一口价·最便宜","buy")+(h.auction?A(ebay(h,o,"auc"),"eBay 拍卖"):"")+A(ebay(h,o,"sold"),"eBay 成交价");}
     links+=other(h,o).map(([t,u])=>A(u,t)).join("");
-    return `<article class="hunt"><header><h3>${esc(h.name)}</h3><span class="price">≤ $${o.max}</span></header>
+    return `<article class="hunt"><header><h3>${esc(h.name)}</h3><label class="price">≤ $<input type="number" min="1" step="5" data-h="${h.id}" value="${lim(h)}" aria-label="${esc(h.name)} 最高价格"></label></header>
       <p>${esc(h.desc)}</p>${o.who?`<div class="who">只看：${esc(o.who)}</div>`:""}
       <div class="links">${links}</div><div class="tip">${esc(h.tip)}</div></article>`;
   }).join("");
@@ -246,6 +249,7 @@ $("copy").addEventListener("click",async()=>{
   catch(e){$("copied").textContent="复制失败：请手动全选上面的代码复制";}
 });
 $("f").addEventListener("input",render);
+$("hunts").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
 $("f").addEventListener("change",render);
 $("f").addEventListener("submit",e=>e.preventDefault());
 load();render();
