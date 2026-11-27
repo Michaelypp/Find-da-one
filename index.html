@@ -44,6 +44,8 @@ input[type=text],input[type=number]{width:100%;font-family:inherit;font-size:16p
 .links{display:flex;flex-wrap:wrap;gap:6px}
 .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .links a.buy{background:var(--red);border-color:var(--red);color:#fff}
+.kw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0}
+.kw select{flex:1;font-family:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .tip{font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
 button{font-family:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
@@ -60,7 +62,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <body>
 <header class="band">
   <h1>篮球卡<span>捡漏</span>猎手</h1>
-  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
+  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖，还有 Facebook Marketplace 这种本地个人卖家。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
 </header>
 
 <main class="band" style="padding-top:0">
@@ -78,7 +80,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   </form>
 
   <div class="hunts" id="hunts"></div>
-  <p class="note" style="margin-top:14px">红色按钮 = eBay 一口价，按“价格+运费”从低到高。打开后点页面上方的“❤ Save this search（保存搜索）”，再在 eBay App 里开通知，有新货上架会直接推送给你。</p>
+  <p class="note" style="margin-top:14px">红色按钮 = 最推荐先点的。eBay 一口价按“价格+运费”从低到高。打开后点页面上方的“❤ Save this search（保存搜索）”，再在 eBay App 里开通知，有新货上架会直接推送给你。</p>
 </main>
 
 <section class="band" style="padding-top:0">
@@ -211,13 +213,26 @@ const HUNTS=[
    tip:"便宜的多半是开玩笑的假卡或九十年代老兑换卡，看清年份。"},
   {id:"auc",name:"快结束的 1/1 拍卖",def:150,desc:"1/1 大多走拍卖，快结束还没人出价的最容易捡漏。",
    q:"(\"1/1\",\"1 of 1\",superfractor,\"printing plate\")",needBrand:true,plain:"",comc:"",onlyAuction:true,
-   tip:"设好你的最高出价，最后一分钟再出。"}
+   tip:"设好你的最高出价，最后一分钟再出。"},
+  {id:"local",local:true,name:"本地个人卖家（Facebook 那种）",desc:"有人搬家、清库存、家里老人留下的收藏打包卖，常常一大箱几十块，最容易捡漏。也包括 Reddit、Whatnot 上的个人卖家。",
+   tip:"本地见面选公共场所，先看卡再付钱；网上和陌生人交易一定用 PayPal G&S，别用 F&F。"}
 ];
+const LOCALKW=[["basketball cards","篮球卡"],["sports card collection","整套收藏"],["card binder","卡册"],["topps chrome basketball","Topps Chrome 篮球"],["basketball card lot","打包一批"]];
+const local=(o)=>{
+  const k=((o.who?o.who+" ":"")+(st.localKw||LOCALKW[0][0])).trim(),e=encodeURIComponent(k);
+  return [["Facebook Marketplace","https://www.facebook.com/marketplace/search/?query="+e],
+    ["OfferUp","https://offerup.com/search?q="+e],
+    ["Craigslist 圣克鲁兹/蒙特雷","https://monterey.craigslist.org/search/sss?query="+e],
+    ["Craigslist 旧金山湾区","https://sfbay.craigslist.org/search/sss?query="+e],
+    ["Reddit 卡友交易版","https://www.reddit.com/r/sportscardsale/search/?q="+e+"&restrict_sr=1&sort=new"],
+    ["Whatnot","https://www.whatnot.com/search?query="+e],
+    ["Mercari","https://www.mercari.com/search/?keyword="+e+"&itemStatuses=1"]];
+};
 const DEF={max:{},who:"",topps:true,us:false,pro:true,recent:true};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem("hunter2")||"null");if(s)st={...DEF,...s};}catch(e){}
 const load=()=>{$("who").value=st.who;$("recent").checked=st.recent;$("topps").checked=st.topps;$("us").checked=st.us;$("pro").checked=st.pro;};
-const read=()=>({max:st.max,who:$("who").value.trim(),topps:$("topps").checked,us:$("us").checked,pro:$("pro").checked,recent:$("recent").checked});
+const read=()=>({localKw:st.localKw,max:st.max,who:$("who").value.trim(),topps:$("topps").checked,us:$("us").checked,pro:$("pro").checked,recent:$("recent").checked});
 const lim=h=>+(st.max[h.id]||h.def);
 
 const ebay=(h,o,mode)=>{
@@ -240,7 +255,17 @@ const other=(h,o)=>{
     out.push(["Mercari","https://www.mercari.com/search/?keyword="+encodeURIComponent(base)+"&itemStatuses=1"]);
     out.push(["谷歌购物","https://www.google.com/search?tbm=shop&q="+encodeURIComponent(base)]);
   }
-  if(h.comc)out.push(["COMC","https://www.comc.com/Cards/Basketball,sp,="+encodeURIComponent(((o.who?o.who+" ":"")+h.comc).trim()).replace(/%20/g,"+")+",i100"]);
+  if(h.comc){
+    const k=((o.who?o.who+" ":"")+h.comc).trim();
+    out.push(["COMC","https://www.comc.com/Cards/Basketball,sp,="+encodeURIComponent(k).replace(/%20/g,"+")+",i100"]);
+    out.push(["Sportlots","https://www.sportlots.com/b/ui/search.tpl?search_val="+encodeURIComponent(k)]);
+  }
+  if(h.plain){
+    const k=((o.who?o.who+" ":"")+h.plain+" basketball").trim();
+    out.push(["Fanatics Collect","https://www.fanaticscollect.com/marketplace?q="+encodeURIComponent(k)]);
+    out.push(["MySlabs","https://www.myslabs.com/search/all/?q="+encodeURIComponent(k)]);
+    out.push(["SportsCardsPro 行情","https://www.sportscardspro.com/search-products?q="+encodeURIComponent(k)+"&type=prices"]);
+  }
   return out;
 };
 const A=(href,text,cls)=>`<a${cls?' class="'+cls+'"':""} href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
@@ -249,6 +274,12 @@ const render=()=>{
   const o=read();st=o;
   try{localStorage.setItem("hunter2",JSON.stringify(o));}catch(e){}
   $("hunts").innerHTML=HUNTS.map(h=>{
+    if(h.local){
+      const opts=LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}（${esc(v)}）</option>`).join("");
+      return `<article class="hunt"><header><h3>${esc(h.name)}</h3></header><p>${esc(h.desc)}</p>
+        <label class="kw">搜什么 <select id="lkw">${opts}</select></label>${o.who?`<div class="who">只看：${esc(o.who)}</div>`:""}
+        <div class="links">${local(o).map(([t,u],i)=>A(u,t,i===0?"buy":"")).join("")}</div><div class="tip">${esc(h.tip)}</div></article>`;
+    }
     let links="";
     if(h.onlyAuction)links=A(ebay(h,o,"auc"),"eBay 拍卖·快结束","buy");
     else{links=A(ebay(h,o,"buy"),"eBay 一口价·最便宜","buy")+(h.auction?A(ebay(h,o,"auc"),"eBay 拍卖"):"")+A(ebay(h,o,"sold"),"eBay 成交价");}
@@ -266,7 +297,7 @@ $("copy").addEventListener("click",async()=>{
   catch(e){$("copied").textContent="复制失败：请手动全选上面的代码复制";}
 });
 $("f").addEventListener("input",render);
-$("hunts").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
+$("hunts").addEventListener("change",e=>{if(e.target.id==="lkw"){st.localKw=e.target.value;try{localStorage.setItem("hunter2",JSON.stringify(st));}catch(x){}render();return;}const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
 $("f").addEventListener("change",render);
 $("f").addEventListener("submit",e=>e.preventDefault());
 load();render();

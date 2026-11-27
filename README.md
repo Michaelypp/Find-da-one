@@ -8,7 +8,9 @@
 - 1/1 兑换卡
 - 快结束的 1/1 拍卖
 
-支持 eBay（一口价 / 拍卖 / 成交价）、Mercari、COMC、谷歌购物。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
+支持 eBay（一口价 / 拍卖 / 成交价）、Mercari、COMC、Sportlots、Fanatics Collect、MySlabs、SportsCardsPro（行情）、谷歌购物。
+
+还有“本地个人卖家”一栏：Facebook Marketplace、OfferUp、Craigslist（圣克鲁兹/蒙特雷、旧金山湾区）、Reddit r/sportscardsale、Whatnot、Mercari，专门找别人打包甩卖的收藏。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
 
 ## 怎么用
 
@@ -21,3 +23,5 @@
 - 打开 eBay 搜索后点 “Save this search”，在 eBay App 开通知，有新货会推送。
 - 几块钱的 “FoilFractor #/1” 基本都是标错的普通卡，看卡背有没有 1/1 编号。
 - 多用 Make Offer 议价。
+- 海外卖家要算运费和进口关税。
+- 本地见面交易选公共场所，先看卡再付钱；网上和陌生人交易用 PayPal G&S。
