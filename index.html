@@ -296,18 +296,18 @@ const usSize=eu=>{if(!eu)return 0;if(EU2US[eu])return EU2US[eu];const k=Object.k
 const CSZ={S:"(s|small)",M:"(m|medium)",L:"(l|large)",XL:"(xl|x-large)","2XL":"(xxl|2xl)"};
 // 每一类：cl=Craigslist 分类，q=Craigslist 关键词（| 是“或”），p=别的网站用的关键词，map=地图上找实体店
 const NEAR=[
-  {id:"phones",t:"耳机",cl:"ela",q:"headphones|airpods|earbuds|bose|beats|sennheiser",p:"headphones",max:80,map:["used electronics","pawn shop"]},
-  {id:"vinyl",t:"黑胶 / 唱机",cl:"sss",q:"vinyl|records|turntable|lp",p:"vinyl records",max:60,map:["record store","used record store"]},
-  {id:"monitor",t:"显示器",cl:"sya",q:"monitor",p:"monitor",max:100,map:["used computer store"]},
-  {id:"game",t:"游戏机",cl:"vga",q:"ps5|switch|xbox|nintendo|playstation|deck",p:"nintendo switch ps5",max:250,map:["video game store","game exchange"]},
-  {id:"kitchen",t:"厨电",cl:"sss",q:"fryer|instant|espresso|kitchenaid|vitamix|blender|cooker|breville",p:"kitchen appliance",max:100,map:["thrift store"]},
-  {id:"cab",t:"柜子",cl:"fua",q:"cabinet|dresser|bookcase|shelf|nightstand",p:"cabinet dresser",max:100,map:["used furniture store","thrift store"]},
-  {id:"desk",t:"桌子",cl:"fua",q:"desk|table",p:"desk",max:120,map:["used office furniture"]},
-  {id:"chair",t:"椅子",cl:"fua",q:"chair|aeron|steelcase|hermanmiller",p:"office chair",max:150,map:["used office furniture"]},
-  {id:"coat",t:"衣服外套",cl:"cla",q:"jacket|coat|parka|patagonia|northface|arcteryx|carhartt",p:"jacket",max:80,clothes:true,map:["thrift store","consignment store"]},
-  {id:"shoe",t:"球鞋",cl:"sss",q:"(jordan|nike|adidas|sneakers|dunk|yeezy)",p:"jordan",max:80,shoe:true,map:["sneaker consignment","thrift store"]},
-  {id:"cards",t:"球星卡",cl:"sss",q:"cards",p:"",max:200,cards:true,map:["sports card shop"]},
-  {id:"free",t:"免费送",cl:"zip",q:"",p:"free",max:0,map:[]}
+  {id:"phones",net:["swappa","bm","goodwill"],t:"耳机",cl:"ela",q:"headphones|airpods|earbuds|bose|beats|sennheiser",p:"headphones",max:80,map:["used electronics","pawn shop"]},
+  {id:"vinyl",net:["discogs","reverb","goodwill"],t:"黑胶 / 唱机",cl:"sss",q:"vinyl|records|turntable|lp",p:"vinyl records",max:60,map:["record store","used record store"]},
+  {id:"monitor",net:["bm","goodwill"],t:"显示器",cl:"sya",q:"monitor",p:"monitor",max:100,map:["used computer store"]},
+  {id:"game",net:["swappa","bm","goodwill"],t:"游戏机",cl:"vga",q:"ps5|switch|xbox|nintendo|playstation|deck",p:"nintendo switch",max:250,map:["video game store","game exchange"]},
+  {id:"kitchen",net:["goodwill","hibid"],t:"厨电",cl:"sss",q:"fryer|instant|espresso|kitchenaid|vitamix|blender|cooker|breville",p:"kitchen appliance",max:100,map:["thrift store"]},
+  {id:"cab",net:["nextdoor","goodwill","hibid"],t:"柜子",cl:"fua",q:"cabinet|dresser|bookcase|shelf|nightstand",p:"cabinet dresser",max:100,map:["used furniture store","thrift store"]},
+  {id:"desk",net:["nextdoor","goodwill","hibid"],t:"桌子",cl:"fua",q:"desk|table",p:"desk",max:120,map:["used office furniture"]},
+  {id:"chair",net:["nextdoor","goodwill","hibid"],t:"椅子",cl:"fua",q:"chair|aeron|steelcase|hermanmiller",p:"office chair",max:150,map:["used office furniture"]},
+  {id:"coat",net:["posh","grailed","goodwill"],t:"衣服外套",cl:"cla",q:"jacket|coat|parka|patagonia|northface|arcteryx|carhartt",p:"jacket",max:80,clothes:true,map:["thrift store","consignment store"]},
+  {id:"shoe",net:["posh","grailed","goodwill"],t:"球鞋",cl:"sss",q:"(jordan|nike|adidas|sneakers|dunk|yeezy)",p:"jordan",max:80,shoe:true,map:["sneaker consignment","thrift store"]},
+  {id:"cards",net:["goodwill","hibid"],t:"球星卡",cl:"sss",q:"cards",p:"",max:200,cards:true,map:["sports card shop"]},
+  {id:"free",net:["nextdoor","trash"],t:"免费送",cl:"zip",q:"",p:"free",max:0,map:[]}
 ];
 const MAPZH={"used electronics":"二手电子店","pawn shop":"典当行","record store":"唱片店","used record store":"二手唱片店","used computer store":"二手电脑店","video game store":"游戏店","game exchange":"游戏回收店","thrift store":"二手店","used furniture store":"二手家具店","used office furniture":"二手办公家具","consignment store":"寄卖店","sneaker consignment":"球鞋寄卖店","sports card shop":"卡店","flea market":"跳蚤市场","goodwill":"Goodwill"};
 const NDEF={lat:36.974,lon:-122.031,label:"Santa Cruz, CA",zip:"95060",st:"CA",city:"Santa Cruz",rad:25,eu:47.5,csz:"",max:{}};
@@ -336,6 +336,21 @@ const clUrl=(site,c)=>{
   if(c.cl!=="zip"&&c.cl!=="gms")p.set("sort","date");
   return "https://"+site+".craigslist.org/search/"+c.cl+"?"+p.toString();
 };
+const sgw=(q,mx)=>{const d=new Date(),dt=(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear();return "https://shopgoodwill.com/categories/listing?"+new URLSearchParams({st:q,sg:"",c:"",s:"",lp:"0",hp:String(mx||999999),sbn:"",spo:"false",snpo:"false",socs:"false",sd:"false",sca:"false",caed:dt,cadb:"7",scs:"false",sis:"false",col:"1",p:"1",ps:"40",desc:"false",ss:"0",UseBuyerPrefs:"true",sus:"false",cln:"1",catIds:"",pn:"",wc:"false",mci:"false",hmt:"false",layout:"grid",ihp:"true"}).toString();};
+const slug=q=>q.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+// 网上二手：[名称, 链接生成]
+const NET={
+  swappa:["Swappa 二手电子",(q)=>"https://swappa.com/search?q="+encodeURIComponent(q)],
+  bm:["Back Market 翻新",(q)=>"https://www.backmarket.com/en-us/search?q="+encodeURIComponent(q)],
+  discogs:["Discogs 黑胶",(q)=>"https://www.discogs.com/sell/list?format=Vinyl&sort=price%2Casc&q="+encodeURIComponent(q.replace(/vinyl|records/gi,"").trim())],
+  reverb:["Reverb 唱机音响",(q)=>"https://reverb.com/marketplace?query="+encodeURIComponent(/turntable/.test(q)?q:"turntable")],
+  posh:["Poshmark",(q)=>"https://poshmark.com/search?query="+encodeURIComponent(q)+"&type=listings"],
+  grailed:["Grailed",(q)=>"https://www.grailed.com/browse/"+slug(q)],
+  goodwill:["ShopGoodwill",(q,mx)=>sgw(q,mx)],
+  hibid:["HiBid 拍卖",(q)=>"https://hibid.com/lots?q="+encodeURIComponent(q)],
+  nextdoor:["Nextdoor 邻居",()=>"https://nextdoor.com/for_sale_and_free/"],
+  trash:["Trash Nothing 免费送",()=>"https://trashnothing.com/"]
+};
 const nearLinks=(c)=>{
   const [a,b]=near2(nb.lat,nb.lon);
   const k=plain(c),e=encodeURIComponent(k),mi=nb.rad,mx=nlim(c);
@@ -352,6 +367,7 @@ const nearLinks=(c)=>{
     out.push(["Reddit 卡友交易版","https://www.reddit.com/r/sportscardsale/search/?q="+e+"&restrict_sr=1&sort=new"]);
     out.push(["Whatnot","https://www.whatnot.com/search?query="+e]);
   }
+  (c.net||[]).forEach(k=>{const [t,f]=NET[k];out.push([t,f(plain(c),mx),"","net"]);});
   c.map.forEach(m=>out.push(["地图：附近"+(MAPZH[m]||m),"https://www.google.com/maps/search/"+encodeURIComponent(m)+"/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]));
   return out;
 };
@@ -363,6 +379,7 @@ const yardLinks=()=>{
   else out.push(["EstateSales.net 遗产甩卖","https://www.estatesales.net/"]);
   out.push(["Facebook 搜 yard sale","https://www.facebook.com/marketplace/search/?query=yard%20sale&radius="+Math.round(nb.rad*1.609)]);
   out.push(["Yard Sale Treasure Map","https://yardsaletreasuremap.com/"]);
+  out.push(["HiBid 附近拍卖会","https://hibid.com/lots?q="+encodeURIComponent("estate")]);
   ["flea market","thrift store","goodwill"].forEach(m=>out.push(["地图：附近"+(MAPZH[m]||m),"https://www.google.com/maps/search/"+encodeURIComponent(m)+"/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]));
   if(km(nb.lat,nb.lon,36.974,-122.031)<25)out.push(["圣克鲁兹全市车库甩卖周末","https://www.santacruzca.gov/Government/City-Departments/Public-Works/Resource-Recovery/Recycling-and-Waste-Reduction/Citywide-Garage-Sale-Weekend"]);
   return out;
@@ -404,6 +421,9 @@ const other=(h,o)=>{
     out.push(["Fanatics Collect","https://www.fanaticscollect.com/marketplace?q="+encodeURIComponent(h.fcq?((o.who?o.who+" ":"")+h.fcq+" basketball"):k)]);
     if(h.fcq)out.push(["Fanatics Collect 每周拍卖","https://www.fanaticscollect.com/weekly-auction?q="+encodeURIComponent((o.who?o.who+" ":"")+"redemption")+"&type=WEEKLY&category="+encodeURIComponent("Sports Cards > Basketball")]);
     out.push(["MySlabs","https://www.myslabs.com/search/all/?q="+encodeURIComponent(k)]);
+    out.push(["Whatnot 直播","https://www.whatnot.com/search?query="+encodeURIComponent(k)]);
+    out.push(["ShopGoodwill",sgw(k,lim(h))]);
+    out.push(["HiBid 拍卖","https://hibid.com/lots?q="+encodeURIComponent(k)]);
     out.push(["SportsCardsPro 行情","https://www.sportscardspro.com/search-products?q="+encodeURIComponent(k)+"&type=prices"]);
   }
   return out;
@@ -448,9 +468,10 @@ const renderNear=()=>{
     const opts=c.cards?`<label>搜什么<select id="lkw">${LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:"";
     const extra=c.shoe&&u?`<small>美码 ${u}</small>`:c.clothes&&nb.csz?`<small>${esc(nb.csz)} 码</small>`:"";
     const price=c.max?`<label class="price">≤ $<input type="number" min="1" step="5" data-n="${c.id}" value="${nlim(c)}" aria-label="${esc(c.t)} 最高价格"></label>`:"";
-    const L=nearLinks(c),maps=L.filter(x=>/^地图/.test(x[0])),sites=L.filter(x=>!/^地图/.test(x[0]));
+    const L=nearLinks(c),maps=L.filter(x=>/^地图/.test(x[0])),net=L.filter(x=>x[3]==="net"),sites=L.filter(x=>!/^地图/.test(x[0])&&x[3]!=="net");
     html=`<article class="hunt"><header><h3>${esc(c.t)}${extra}</h3>${price}</header>${opts}
       <div class="go">${sites.map(([t,u2,k])=>A(u2,t,k)).join("")}</div>
+      ${net.length?`<div><div class="note">网上二手（寄过来，不用见面）</div><div class="links">${net.map(([t,u2])=>A(u2,t)).join("")}</div></div>`:""}
       ${maps.length?`<div><div class="note">附近实体店</div><div class="links">${maps.map(([t,u2])=>A(u2,t.replace(/^地图：附近/,""))).join("")}</div></div>`:""}
       ${c.shoe&&!u?`<div class="tip">在“换位置、范围和尺码”里填鞋码，会自动只搜你的尺码。</div>`:""}</article>`;
   }

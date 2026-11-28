@@ -13,7 +13,7 @@
 - 1/1 兑换卡
 - 快结束的 1/1 拍卖
 
-支持 eBay（一口价 / 拍卖 / 成交价）、Fanatics Collect（商城和每周拍卖）、Mercari、COMC、Sportlots、MySlabs、SportsCardsPro（行情）、谷歌购物。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
+支持 eBay（一口价 / 拍卖 / 成交价）、Fanatics Collect（商城和每周拍卖）、Whatnot、ShopGoodwill、HiBid、Mercari、COMC、Sportlots、MySlabs、SportsCardsPro（行情）、谷歌购物。默认只搜 Topps / Bowman，排除大学、G 联赛、OTE。
 
 ## 二、附近二手捡漏（自动定位）
 
@@ -26,6 +26,7 @@
 - Craigslist（自动找离你最近的两个站，按坐标和范围筛，最新的排前面）
 - Facebook Marketplace、OfferUp
 - eBay 本地自取
+- 网上二手（寄过来）：Swappa、Back Market（电子）、Discogs、Reverb（黑胶唱机）、Poshmark、Grailed（衣服球鞋）、ShopGoodwill、HiBid（拍卖）、Nextdoor、Trash Nothing（免费送）
 - 谷歌地图上附近的实体店（二手店、唱片店、游戏店、卡店、跳蚤市场等）
 
 鞋码填欧码会自动换成美码（47.5 = 美码 13），衣服尺码会加到外套的搜索里。位置、范围、尺码和每类的最高价都会记在你自己的浏览器里。
