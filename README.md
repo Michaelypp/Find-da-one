@@ -1,4 +1,4 @@
-# Find da one · 篮球卡捡漏猎手
+# Find da one · 捡漏猎手
 
 网页地址：https://michaelypp.github.io/Find-da-one/
 
