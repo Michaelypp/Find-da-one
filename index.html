@@ -370,7 +370,7 @@ const other=(h,o)=>{
   if(h.plain){
     const k=((o.who?o.who+" ":"")+h.plain+" basketball").trim();
     out.push(["Fanatics Collect","https://www.fanaticscollect.com/marketplace?q="+encodeURIComponent(h.fcq?((o.who?o.who+" ":"")+h.fcq+" basketball"):k)]);
-    if(h.fcq)out.push(["Fanatics Collect 每周拍卖","https://www.fanaticscollect.com/weekly-auction?q="+encodeURIComponent((o.who?o.who+" ":"")+h.fcq)]);
+    if(h.fcq)out.push(["Fanatics Collect 每周拍卖","https://www.fanaticscollect.com/weekly-auction?q="+encodeURIComponent((o.who?o.who+" ":"")+"redemption")+"&type=WEEKLY&category="+encodeURIComponent("Sports Cards > Basketball")]);
     out.push(["MySlabs","https://www.myslabs.com/search/all/?q="+encodeURIComponent(k)]);
     out.push(["SportsCardsPro 行情","https://www.sportscardspro.com/search-products?q="+encodeURIComponent(k)+"&type=prices"]);
   }
