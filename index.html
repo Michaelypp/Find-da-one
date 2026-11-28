@@ -57,12 +57,22 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .warn li{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:0 0 12px}
 .note{font-size:13px;color:var(--mute)}
 .ok{color:var(--red);font-size:14px}
+.big{font:800 clamp(30px,4vw,42px)/1.05 "Barlow Condensed","Noto Sans SC",sans-serif;margin:0 0 6px}
+.locbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px 16px;align-items:end}
+.locbar select{width:100%;font-family:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.locbar .geo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.locbar #geo{background:var(--red)}
+.where{font-weight:700;font-size:17px}
+.locbar .ok{grid-column:1/-1;margin:0;min-height:1.2em}
+.locbar .note{display:block;margin-top:4px}
+.hunt h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
 </style>
 </head>
 <body>
 <header class="band">
   <h1>篮球卡<span>捡漏</span>猎手</h1>
-  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖，还有 Facebook Marketplace 这种本地个人卖家，以及周末的 yard sale / 遗产甩卖。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
+  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
+  <p class="lead" style="margin-top:8px"><a href="#near" style="color:var(--red);font-weight:700">↓ 附近二手捡漏</a>：自动定位，一键搜你周围的耳机、黑胶、显示器、游戏机、厨电、家具、外套、球鞋、球星卡和周末 yard sale。</p>
 </header>
 
 <main class="band" style="padding-top:0">
@@ -83,6 +93,22 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <p class="note" style="margin-top:14px">红色按钮 = 最推荐先点的。eBay 一口价按“价格+运费”从低到高。打开后点页面上方的“❤ Save this search（保存搜索）”，再在 eBay App 里开通知，有新货上架会直接推送给你。</p>
 </main>
 
+<section class="band" id="near" style="padding-top:0">
+  <h2 class="big">附近二手捡漏</h2>
+  <p class="lead" style="margin-bottom:14px">点“定位我的位置”，下面每一类都会自动按你周围多少英里内去搜 Craigslist、Facebook Marketplace、OfferUp 和 eBay 本地自取，还能在地图上找附近的二手店、唱片店、卡店。鞋码和衣服尺码填一次就记住了。</p>
+  <form class="panel locbar" id="nf">
+    <div class="geo"><button type="button" id="geo">定位我的位置</button><span class="where" id="where"></span></div>
+    <div><label for="zip">邮编</label><input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="95060"></div>
+    <div><label for="city">或者选城市</label><select id="city"></select></div>
+    <div><label for="rad">范围</label><select id="rad"><option value="5">5 英里</option><option value="10">10 英里</option><option value="25">25 英里</option><option value="50">50 英里</option></select></div>
+    <div><label for="eu">鞋码（欧码）</label><input type="number" id="eu" step="0.5" min="35" max="52"><span class="note" id="usz"></span></div>
+    <div><label for="csz">衣服尺码</label><select id="csz"><option value="">不限</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option></select></div>
+    <p class="ok" id="locmsg" role="status"></p>
+  </form>
+  <div class="hunts" id="nearby"></div>
+  <p class="note" style="margin-top:14px">Craigslist 按你的坐标和范围筛；Facebook 和 OfferUp 用的是你账号或浏览器里的位置，第一次打开可能要在页面上允许定位或改一下位置。见面交易选公共场所，先看东西再付钱，别提前转账。</p>
+</section>
+
 <section class="band" style="padding-top:0">
   <div class="cols">
     <div class="panel">
@@ -90,7 +116,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
       <ol class="steps">
         <li>点“复制书签代码”，在电脑浏览器新建一个书签，<b>网址栏粘贴代码</b>，名字随便起。</li>
         <li>打开上面任意一个 eBay 搜索结果，点一下书签。</li>
-        <li>弹出的表格按总价排好序，并自动打标签：<b>兑换卡</b>、<b>1/1</b>、<b>印刷版</b>、<b>SuperFractor</b>、<b>可议价</b>、<b>海外卖家（可能有关税）</b>、<b>拍卖出价次数和剩余时间</b>；几块钱却写着 “FoilFractor #/1” 的会标<b>“疑似标错”</b>。拍卖页面会自动按快结束排序。</li>
+        <li>弹出的表格按总价排好序，并自动打标签：<b>兑换卡</b>、<b>1/1</b>、<b>印刷版</b>、<b>SuperFractor</b>、<b>可议价</b>、<b>海外卖家（可能有关税）</b>、<b>拍卖出价次数和剩余时间</b>；几块钱却写着 “FoilFractor #/1” 的会标<b>“疑似标错”</b>；兑换卡标题里没写平行和编号的会标<b>“没写平行·看图”</b>，这种最值得点开看大图。拍卖页面会自动按快结束排序。</li>
         <li>点“复制结果”，可以把整张表发给朋友或者发给 Claude 帮你挑。</li>
         <li>在“成交价”页面点一次，它会记住成交中位价；回到在售页面再点，低于中位价八折的会标<b>“便宜”</b>。</li>
       </ol>
@@ -101,6 +127,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <div>
       <h2>避坑指南（都是实际搜出来的教训）</h2>
       <ul class="warn">
+        <li><b>标题没写的兑换卡，可能是 1/1。</b>兑换卡卖家常常只抄卡背的名字和编号，比如 “Carbon Ink Redemption Card #CI-TF”，卡面上其实印着 “Superfractor Parallel”。点开大图看 “You are due to receive a …” 那一行。</li>
         <li><b>“FoilFractor #/1” 只卖几块的，基本都是标错。</b>实际点开看过，卡背没有编号，就是普通卡。真 1/1 的卡背或正面一定印着 “1/1”。</li>
         <li><b>印刷版（Printing Plate）是最便宜的真 1/1。</b>每张卡分青、品红、黄、黑四块，每块一张；冷门球员 $25–40 就能买到，名宿签字的印刷版也只要 $40 左右。</li>
         <li><b>很多 “Superfractor” 不是 1/1。</b>比如 “Orange Superfractor /250”、2007 年 Stadium Club “Superfractor /50”。只认金色漩涡纹 + 印着 1/1 的。</li>
@@ -140,6 +167,8 @@ const offer=/or Best Offer/i.test(tx);
 const bm=tx.match(/([0-9]+) bids?/i);
 const lm=tx.match(/((?:[0-9]+[dhms] ?){1,3}) left/i);
 if(red)tags.push('兑换卡');
+const blind=red&&!one&&!/\/\s*[0-9]+|refractor|parallel|gold|orange|green|blue|purple|\bred\b|plate|base|wave|shimmer|mini-diamond|x-fractor/i.test(ti);
+if(blind)tags.push('没写平行·看图');
 if(/printing plate/i.test(ti))tags.push('印刷版');
 if(/superfractor/i.test(ti))tags.push('SuperFractor');
 if(one)tags.push('1/1');
@@ -149,7 +178,7 @@ if(intl)tags.push('海外·'+fm[1].trim()+'·可能有关税');
 if(offer)tags.push('可议价');
 if(bm||lm)tags.push('拍卖'+(bm?' '+bm[1]+' 次出价':'')+(lm?' · 剩 '+lm[1].trim():''));
 let left=1e9;if(lm){const g=lm[1];const d=(g.match(/([0-9]+)d/)||[0,0])[1],h=(g.match(/([0-9]+)h/)||[0,0])[1],mi=(g.match(/([0-9]+)m/)||[0,0])[1];left=d*1440+h*60+ +mi;}
-rows.push({ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,one:one,fake:fake,recent:recent,intl:intl,left:left,tags:tags});
+rows.push({ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,blind:blind,one:one,fake:fake,recent:recent,intl:intl,left:left,tags:tags});
 });
 const ref=rows.filter(r=>!r.fake).map(r=>r.t).sort((x,y)=>x-y);
 const med=ref.length?ref[Math.floor(ref.length/2)]:0;
@@ -174,20 +203,20 @@ btns.append(cp,x);head.append(h,btns);box.append(head);
 const p=document.createElement('div');p.textContent=info;p.style.cssText='color:rgb(90,90,90);margin-bottom:8px;';box.append(p);
 const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;';box.append(bar);
 const mk=(opts,v)=>{const se=document.createElement('select');se.style.cssText='padding:6px;font-size:14px;';opts.forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.append(op);});se.value=v;bar.append(se);return se;};
-const sel=mk([['real','隐藏疑似标错'],['all','全部'],['one','只看 1/1'],['red','只看兑换卡']],/1\/1|superfractor|printing plate/.test(kw)?'one':'real');
+const sel=mk([['real','隐藏疑似标错'],['all','全部'],['one','只看 1/1'],['red','只看兑换卡'],['blind','只看没写平行的兑换卡']],/1\/1|superfractor|printing plate/.test(kw)&&!/-superfractor/.test(kw)?'one':/redemption card/.test(kw)?'blind':'real');
 const srt=mk([['t','按总价（含运费）'],['left','按快结束']],/LH_Auction=1/.test(location.search)?'left':'t');
 const ck=(label,on)=>{const l=document.createElement('label');l.style.cssText='display:inline-flex;gap:6px;align-items:center;';const c=document.createElement('input');c.type='checkbox';c.checked=on;l.append(c,document.createTextNode(label));bar.append(l);return c;};
 const cb=ck('只看 2023 年以后',true);const us=ck('隐藏海外卖家',false);
 const tb=document.createElement('table');tb.style.cssText='width:640px;max-width:100'+String.fromCharCode(37)+';border-collapse:collapse;';box.append(tb);
 let shown=[];
 const draw=()=>{tb.innerHTML='';const v=sel.value;
-shown=rows.filter(r=>(!cb.checked||r.recent)&&(!us.checked||!r.intl)&&(v==='all'||(v==='one'&&r.one&&!r.fake)||(v==='red'&&r.red)||(v==='real'&&!r.fake)));
+shown=rows.filter(r=>(!cb.checked||r.recent)&&(!us.checked||!r.intl)&&(v==='all'||(v==='one'&&r.one&&!r.fake)||(v==='red'&&r.red)||(v==='blind'&&r.blind)||(v==='real'&&!r.fake)));
 shown.sort((x,y)=>srt.value==='left'?x.left-y.left:x.t-y.t);
 if(!shown.length){const tr=tb.insertRow();tr.insertCell().textContent='这一页没有符合的卡。';return;}
 shown.forEach(r=>{const tr=tb.insertRow();tr.style.borderBottom='1px solid rgb(230,230,230)';if(r.deal)tr.style.background='rgb(255,236,236)';
 const c1=tr.insertCell();c1.style.cssText='padding:6px 8px 6px 0;white-space:nowrap;font-weight:700;vertical-align:top;';c1.textContent='$'+r.t;
 const c2=tr.insertCell();c2.style.cssText='padding:6px 0;vertical-align:top;';
-r.tags.forEach(g=>{const d=document.createElement('span');d.textContent=g;const bad=g==='疑似标错'||g.indexOf('海外')===0;const hot=g==='便宜';d.style.cssText='display:inline-block;margin:0 4px 2px 0;padding:0 6px;border-radius:6px;font-size:12px;font-weight:700;'+(bad?'background:rgb(235,235,235);color:rgb(90,90,90);':hot?'background:rgb(215,20,26);color:white;':'background:rgb(255,236,236);color:rgb(215,20,26);');c2.append(d);});
+r.tags.forEach(g=>{const d=document.createElement('span');d.textContent=g;const bad=g==='疑似标错'||g.indexOf('海外')===0;const hot=g==='便宜'||g==='没写平行·看图';d.style.cssText='display:inline-block;margin:0 4px 2px 0;padding:0 6px;border-radius:6px;font-size:12px;font-weight:700;'+(bad?'background:rgb(235,235,235);color:rgb(90,90,90);':hot?'background:rgb(215,20,26);color:white;':'background:rgb(255,236,236);color:rgb(215,20,26);');c2.append(d);});
 const a=document.createElement('a');a.href=r.u;a.target='_blank';a.rel='noopener';a.textContent=r.ti;a.style.cssText='display:block;color:rgb(20,60,180);';c2.append(a);
 const s=document.createElement('div');s.style.cssText='color:rgb(120,120,120);font-size:12px;';s.textContent='卡价 $'+r.p+(r.sh?' + 运费 $'+r.sh:' · 包邮或运费另算');c2.append(s);});};
 cp.onclick=()=>{const txt=shown.map(r=>'$'+r.t+' | '+r.tags.join(' ')+' | '+r.ti+' | '+r.u).join('\n');const done=()=>{cp.textContent='已复制';setTimeout(()=>{cp.textContent='复制结果';},1500);};try{navigator.clipboard.writeText(txt).then(done,()=>{window.prompt('复制下面的内容',txt);});}catch(e){window.prompt('复制下面的内容',txt);}};
@@ -199,6 +228,11 @@ cp.onclick=()=>{const txt=shown.map(r=>'$'+r.t+' | '+r.tags.join(' ')+' | '+r.ti
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HUNTS=[
+  {id:"hide",name:"标题没写的 1/1 兑换卡（看图捡漏）",def:150,
+   desc:"比如有人在 Fanatics Collect 捡到的 TJ Ford：标题只写 “Carbon Ink … Redemption Card #CI-TF”，卡面上才印着 “Carbon Ink Superfractor Parallel”，实际是 1/1 签字。这里专门搜高端系列里标题没写平行、没写编号的兑换卡，打开看大图。",
+   q:"(\"redemption card\",redemption) (\"chrome black\",\"carbon ink\",dynasty,flawless,\"three\",\"luminaries\",finest,sapphire,\"cosmic chrome\",\"chrome\",\"bowman chrome\",\"inception\",\"definitive\") -superfractor -\"1/1\" -\"1 of 1\" -\"rookie redemption\"",
+   needBrand:true,plain:"redemption card chrome black",comc:"redemption card",auction:true,fcq:"redemption card",
+   tip:"看卡面 “You are due to receive a …” 后面那行字：写 Superfractor、Printing Plate、1/1、Red /5、Gold /10 的才值钱；写 Base 或普通 Refractor 的不值。"},
   {id:"red",name:"便宜兑换签字卡",def:50,hasYear:true,desc:"2025-26 赛季、签字卡的兑换卡。最便宜的十几块，Bronny、杨瀚森这种三四十块。",
    q:"(redemption,redemp) (auto,autograph,autographs,signature,signatures,ink,marks,signs) (2025-26,2025)",needBrand:false,plain:"redemption auto",comc:"redemption",
    tip:"打开后看图：码没刮开、标题不是 “Rookie Redemption”。"},
@@ -213,32 +247,91 @@ const HUNTS=[
    tip:"便宜的多半是开玩笑的假卡或九十年代老兑换卡，看清年份。"},
   {id:"auc",name:"快结束的 1/1 拍卖",def:150,desc:"1/1 大多走拍卖，快结束还没人出价的最容易捡漏。",
    q:"(\"1/1\",\"1 of 1\",superfractor,\"printing plate\")",needBrand:true,plain:"",comc:"",onlyAuction:true,
-   tip:"设好你的最高出价，最后一分钟再出。"},
-  {id:"yard",yard:true,name:"Yard sale / 遗产甩卖（线下逛逛）",desc:"周末附近的车库甩卖、搬家甩卖和遗产甩卖（estate sale），不光是卡，什么都能淘。默认是圣克鲁兹附近。",
-   tip:"早点去，带现金和零钱；想找卡就直接问 “Any sports cards?”。遗产甩卖页面可以先看照片再决定去不去。"},
-  {id:"local",local:true,name:"本地个人卖家（Facebook 那种）",desc:"有人搬家、清库存、家里老人留下的收藏打包卖，常常一大箱几十块，最容易捡漏。也包括 Reddit、Whatnot 上的个人卖家。",
-   tip:"本地见面选公共场所，先看卡再付钱；网上和陌生人交易一定用 PayPal G&S，别用 F&F。"}
-];
-const YARD=[
-  ["Craigslist 圣克鲁兹车库甩卖","https://sfbay.craigslist.org/search/scz/gms"],
-  ["EstateSales.net 圣克鲁兹","https://www.estatesales.net/CA/Santa-Cruz/95060"],
-  ["EstateSales.org 圣克鲁兹","https://estatesales.org/estate-sales/ca/santa-cruz/95060"],
-  ["Craigslist 蒙特雷/卡梅尔","https://monterey.craigslist.org/search/gms"],
-  ["Craigslist 旧金山湾区","https://sfbay.craigslist.org/search/gms"],
-  ["Facebook 搜 yard sale","https://www.facebook.com/marketplace/search/?query=yard%20sale"],
-  ["Yard Sale Treasure Map","https://yardsaletreasuremap.com/"],
-  ["圣克鲁兹全市车库甩卖周末","https://www.santacruzca.gov/Government/City-Departments/Public-Works/Resource-Recovery/Recycling-and-Waste-Reduction/Citywide-Garage-Sale-Weekend"]
+   tip:"设好你的最高出价，最后一分钟再出。"}
 ];
 const LOCALKW=[["basketball cards","篮球卡"],["sports card collection","整套收藏"],["card binder","卡册"],["topps chrome basketball","Topps Chrome 篮球"],["basketball card lot","打包一批"]];
-const local=(o)=>{
-  const k=((o.who?o.who+" ":"")+(st.localKw||LOCALKW[0][0])).trim(),e=encodeURIComponent(k);
-  return [["Facebook Marketplace","https://www.facebook.com/marketplace/search/?query="+e],
-    ["OfferUp","https://offerup.com/search?q="+e],
-    ["Craigslist 圣克鲁兹/蒙特雷","https://monterey.craigslist.org/search/sss?query="+e],
-    ["Craigslist 旧金山湾区","https://sfbay.craigslist.org/search/sss?query="+e],
-    ["Reddit 卡友交易版","https://www.reddit.com/r/sportscardsale/search/?q="+e+"&restrict_sr=1&sort=new"],
-    ["Whatnot","https://www.whatnot.com/search?query="+e],
-    ["Mercari","https://www.mercari.com/search/?keyword="+e+"&itemStatuses=1"]];
+
+/* ---------- 附近二手 ---------- */
+// Craigslist 站点：[子域名, 名称, 州, 纬度, 经度]
+const CL=[["sfbay","Santa Cruz","CA",36.974,-122.031],["sfbay","San Jose","CA",37.338,-121.886],["sfbay","San Francisco","CA",37.774,-122.419],["sfbay","Oakland","CA",37.804,-122.271],["monterey","Monterey","CA",36.600,-121.894],["monterey","Salinas","CA",36.678,-121.656],["sacramento","Sacramento","CA",38.582,-121.494],["stockton","Stockton","CA",37.958,-121.291],["modesto","Modesto","CA",37.639,-120.997],["merced","Merced","CA",37.302,-120.483],["fresno","Fresno","CA",36.738,-119.787],["slo","San Luis Obispo","CA",35.283,-120.660],["santabarbara","Santa Barbara","CA",34.420,-119.698],["ventura","Ventura","CA",34.275,-119.229],["bakersfield","Bakersfield","CA",35.373,-119.019],["losangeles","Los Angeles","CA",34.052,-118.244],["orangecounty","Irvine","CA",33.684,-117.826],["inlandempire","Riverside","CA",33.953,-117.396],["sandiego","San Diego","CA",32.716,-117.161],["chico","Chico","CA",39.729,-121.837],["redding","Redding","CA",40.587,-122.392],["humboldt","Eureka","CA",40.802,-124.164],["reno","Reno","NV",39.530,-119.814],["lasvegas","Las Vegas","NV",36.170,-115.140],["phoenix","Phoenix","AZ",33.448,-112.074],["tucson","Tucson","AZ",32.222,-110.975],["portland","Portland","OR",45.515,-122.679],["seattle","Seattle","WA",47.606,-122.332],["spokane","Spokane","WA",47.659,-117.426],["boise","Boise","ID",43.615,-116.202],["saltlakecity","Salt Lake City","UT",40.761,-111.891],["denver","Denver","CO",39.739,-104.990],["albuquerque","Albuquerque","NM",35.084,-106.650],["elpaso","El Paso","TX",31.762,-106.485],["dallas","Dallas","TX",32.777,-96.797],["houston","Houston","TX",29.760,-95.370],["austin","Austin","TX",30.267,-97.743],["sanantonio","San Antonio","TX",29.424,-98.494],["oklahomacity","Oklahoma City","OK",35.468,-97.516],["kansascity","Kansas City","MO",39.100,-94.579],["omaha","Omaha","NE",41.257,-95.935],["desmoines","Des Moines","IA",41.587,-93.625],["minneapolis","Minneapolis","MN",44.978,-93.265],["stlouis","St. Louis","MO",38.627,-90.199],["chicago","Chicago","IL",41.878,-87.630],["milwaukee","Milwaukee","WI",43.039,-87.906],["detroit","Detroit","MI",42.331,-83.046],["indianapolis","Indianapolis","IN",39.768,-86.158],["louisville","Louisville","KY",38.253,-85.759],["cincinnati","Cincinnati","OH",39.103,-84.512],["columbus","Columbus","OH",39.961,-82.999],["cleveland","Cleveland","OH",41.499,-81.694],["pittsburgh","Pittsburgh","PA",40.441,-79.996],["buffalo","Buffalo","NY",42.886,-78.878],["philadelphia","Philadelphia","PA",39.953,-75.165],["newyork","New York","NY",40.713,-74.006],["hartford","Hartford","CT",41.764,-72.685],["boston","Boston","MA",42.360,-71.059],["washingtondc","Washington","DC",38.907,-77.037],["baltimore","Baltimore","MD",39.290,-76.612],["richmond","Richmond","VA",37.541,-77.436],["norfolk","Norfolk","VA",36.851,-76.286],["raleigh","Raleigh","NC",35.780,-78.639],["charlotte","Charlotte","NC",35.227,-80.843],["atlanta","Atlanta","GA",33.749,-84.388],["nashville","Nashville","TN",36.163,-86.781],["memphis","Memphis","TN",35.150,-90.049],["bham","Birmingham","AL",33.519,-86.810],["neworleans","New Orleans","LA",29.951,-90.072],["jacksonville","Jacksonville","FL",30.332,-81.656],["orlando","Orlando","FL",28.538,-81.379],["tampa","Tampa","FL",27.951,-82.457],["miami","Miami","FL",25.762,-80.192],["honolulu","Honolulu","HI",21.307,-157.858],["anchorage","Anchorage","AK",61.218,-149.900]];
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x));};
+const near2=(lat,lon)=>{const s=CL.map(c=>({c,d:km(lat,lon,c[3],c[4])})).sort((x,y)=>x.d-y.d);const a=s[0],b=s.find(x=>x.c[0]!==a.c[0]);return [a,b];};
+// 欧码 → 美码（Nike 男鞋）
+const EU2US={40:7,40.5:7.5,41:8,42:8.5,42.5:9,43:9.5,44:10,44.5:10.5,45:11,45.5:11.5,46:12,47:12.5,47.5:13,48:13.5,48.5:14,49.5:15,50.5:16};
+const usSize=eu=>{if(!eu)return 0;if(EU2US[eu])return EU2US[eu];const k=Object.keys(EU2US).map(Number).sort((a,b)=>Math.abs(a-eu)-Math.abs(b-eu))[0];return EU2US[k];};
+const CSZ={S:"(s|small)",M:"(m|medium)",L:"(l|large)",XL:"(xl|x-large)","2XL":"(xxl|2xl)"};
+// 每一类：cl=Craigslist 分类，q=Craigslist 关键词（| 是“或”），p=别的网站用的关键词，map=地图上找实体店
+const NEAR=[
+  {id:"phones",t:"耳机",cl:"ela",q:"headphones|airpods|earbuds|bose|beats|sennheiser",p:"headphones",max:80,map:["used electronics","pawn shop"]},
+  {id:"vinyl",t:"黑胶 / 唱机",cl:"sss",q:"vinyl|records|turntable|lp",p:"vinyl records",max:60,map:["record store","used record store"]},
+  {id:"monitor",t:"显示器",cl:"sya",q:"monitor",p:"monitor",max:100,map:["used computer store"]},
+  {id:"game",t:"游戏机",cl:"vga",q:"ps5|switch|xbox|nintendo|playstation|deck",p:"nintendo switch ps5",max:250,map:["video game store","game exchange"]},
+  {id:"kitchen",t:"厨电",cl:"sss",q:"fryer|instant|espresso|kitchenaid|vitamix|blender|cooker|breville",p:"kitchen appliance",max:100,map:["thrift store"]},
+  {id:"cab",t:"柜子",cl:"fua",q:"cabinet|dresser|bookcase|shelf|nightstand",p:"cabinet dresser",max:100,map:["used furniture store","thrift store"]},
+  {id:"desk",t:"桌子",cl:"fua",q:"desk|table",p:"desk",max:120,map:["used office furniture"]},
+  {id:"chair",t:"椅子",cl:"fua",q:"chair|aeron|steelcase|hermanmiller",p:"office chair",max:150,map:["used office furniture"]},
+  {id:"coat",t:"衣服外套",cl:"cla",q:"jacket|coat|parka|patagonia|northface|arcteryx|carhartt",p:"jacket",max:80,clothes:true,map:["thrift store","consignment store"]},
+  {id:"shoe",t:"球鞋",cl:"sss",q:"(jordan|nike|adidas|sneakers|dunk|yeezy)",p:"jordan",max:80,shoe:true,map:["sneaker consignment","thrift store"]},
+  {id:"cards",t:"球星卡",cl:"sss",q:"cards",p:"",max:200,cards:true,map:["sports card shop"]},
+  {id:"free",t:"免费送",cl:"zip",q:"",p:"free",max:0,map:[]}
+];
+const MAPZH={"used electronics":"二手电子店","pawn shop":"典当行","record store":"唱片店","used record store":"二手唱片店","used computer store":"二手电脑店","video game store":"游戏店","game exchange":"游戏回收店","thrift store":"二手店","used furniture store":"二手家具店","used office furniture":"二手办公家具","consignment store":"寄卖店","sneaker consignment":"球鞋寄卖店","sports card shop":"卡店","flea market":"跳蚤市场","goodwill":"Goodwill"};
+const NDEF={lat:36.974,lon:-122.031,label:"Santa Cruz, CA",zip:"95060",st:"CA",city:"Santa Cruz",rad:25,eu:47.5,csz:"",max:{}};
+let nb={...NDEF};
+try{const s=JSON.parse(localStorage.getItem("hunter-near")||"null");if(s)nb={...NDEF,...s};}catch(e){}
+const nsave=()=>{try{localStorage.setItem("hunter-near",JSON.stringify(nb));}catch(e){}};
+const nlim=c=>+(nb.max[c.id]??c.max);
+const clq=(c)=>{
+  let q=c.q;
+  if(c.cards)q=((st.localKw||LOCALKW[0][0]));
+  if(c.shoe){const u=usSize(nb.eu);if(u)q+=" "+u;}
+  if(c.clothes&&nb.csz)q="("+q+") "+CSZ[nb.csz];
+  return q;
+};
+const plain=(c)=>{
+  if(c.cards)return st.localKw||LOCALKW[0][0];
+  if(c.shoe){const u=usSize(nb.eu);return "jordan nike"+(u?" size "+u:"");}
+  if(c.clothes&&nb.csz)return c.p+" "+nb.csz;
+  return c.p;
+};
+const clUrl=(site,c)=>{
+  const p=new URLSearchParams();
+  const q=clq(c);if(q)p.set("query",q);
+  if(nlim(c)>0)p.set("max_price",nlim(c));
+  p.set("lat",nb.lat.toFixed(3));p.set("lon",nb.lon.toFixed(3));p.set("search_distance",nb.rad);
+  if(c.cl!=="zip"&&c.cl!=="gms")p.set("sort","date");
+  return "https://"+site+".craigslist.org/search/"+c.cl+"?"+p.toString();
+};
+const nearLinks=(c)=>{
+  const [a,b]=near2(nb.lat,nb.lon);
+  const k=plain(c),e=encodeURIComponent(k),mi=nb.rad,mx=nlim(c);
+  const out=[["Craigslist · "+a.c[1],clUrl(a.c[0],c),"buy"]];
+  if(b&&b.d<160)out.push(["Craigslist · "+b.c[1],clUrl(b.c[0],c)]);
+  out.push(["Facebook Marketplace","https://www.facebook.com/marketplace/search/?query="+e+(mx?"&maxPrice="+mx:"")+"&radius="+Math.round(mi*1.609)+"&sortBy=creation_time_descend"]);
+  out.push(["OfferUp","https://offerup.com/search?q="+e+(mx?"&price_max="+mx:"")+"&radius="+mi]);
+  if(c.id!=="free"){
+    const ep=new URLSearchParams({_nkw:k,_sop:"7",_fspt:"1",_sadis:String(mi),LH_LPickup:"1"});
+    if(nb.zip)ep.set("_stpos",nb.zip);if(mx)ep.set("_udhi",mx);
+    out.push(["eBay 本地自取","https://www.ebay.com/sch/i.html?"+ep.toString()]);
+  }
+  if(c.cards){
+    out.push(["Reddit 卡友交易版","https://www.reddit.com/r/sportscardsale/search/?q="+e+"&restrict_sr=1&sort=new"]);
+    out.push(["Whatnot","https://www.whatnot.com/search?query="+e]);
+  }
+  c.map.forEach(m=>out.push(["地图：附近"+(MAPZH[m]||m),"https://www.google.com/maps/search/"+encodeURIComponent(m)+"/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]));
+  return out;
+};
+const yardLinks=()=>{
+  const [a,b]=near2(nb.lat,nb.lon),g={cl:"gms",q:"",max:0,id:"gms"};
+  const out=[["Craigslist 车库甩卖 · "+a.c[1],clUrl(a.c[0],g),"buy"]];
+  if(b&&b.d<160)out.push(["Craigslist 车库甩卖 · "+b.c[1],clUrl(b.c[0],g)]);
+  if(nb.zip&&nb.st&&nb.city)out.push(["EstateSales.net 遗产甩卖","https://www.estatesales.net/"+nb.st+"/"+nb.city.replace(/\s+/g,"-")+"/"+nb.zip]);
+  else out.push(["EstateSales.net 遗产甩卖","https://www.estatesales.net/"]);
+  out.push(["Facebook 搜 yard sale","https://www.facebook.com/marketplace/search/?query=yard%20sale&radius="+Math.round(nb.rad*1.609)]);
+  out.push(["Yard Sale Treasure Map","https://yardsaletreasuremap.com/"]);
+  ["flea market","thrift store","goodwill"].forEach(m=>out.push(["地图：附近"+(MAPZH[m]||m),"https://www.google.com/maps/search/"+encodeURIComponent(m)+"/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]));
+  if(km(nb.lat,nb.lon,36.974,-122.031)<25)out.push(["圣克鲁兹全市车库甩卖周末","https://www.santacruzca.gov/Government/City-Departments/Public-Works/Resource-Recovery/Recycling-and-Waste-Reduction/Citywide-Garage-Sale-Weekend"]);
+  return out;
 };
 const DEF={max:{},who:"",topps:true,us:false,pro:true,recent:true};
 let st={...DEF};
@@ -274,7 +367,8 @@ const other=(h,o)=>{
   }
   if(h.plain){
     const k=((o.who?o.who+" ":"")+h.plain+" basketball").trim();
-    out.push(["Fanatics Collect","https://www.fanaticscollect.com/marketplace?q="+encodeURIComponent(k)]);
+    out.push(["Fanatics Collect","https://www.fanaticscollect.com/marketplace?q="+encodeURIComponent(h.fcq?((o.who?o.who+" ":"")+h.fcq+" basketball"):k)]);
+    if(h.fcq)out.push(["Fanatics Collect 每周拍卖","https://www.fanaticscollect.com/weekly-auction?q="+encodeURIComponent((o.who?o.who+" ":"")+h.fcq)]);
     out.push(["MySlabs","https://www.myslabs.com/search/all/?q="+encodeURIComponent(k)]);
     out.push(["SportsCardsPro 行情","https://www.sportscardspro.com/search-products?q="+encodeURIComponent(k)+"&type=prices"]);
   }
@@ -286,16 +380,6 @@ const render=()=>{
   const o=read();st=o;
   try{localStorage.setItem("hunter2",JSON.stringify(o));}catch(e){}
   $("hunts").innerHTML=HUNTS.map(h=>{
-    if(h.yard){
-      return `<article class="hunt"><header><h3>${esc(h.name)}</h3></header><p>${esc(h.desc)}</p>
-        <div class="links">${YARD.map(([t,u],i)=>A(u,t,i===0?"buy":"")).join("")}</div><div class="tip">${esc(h.tip)}</div></article>`;
-    }
-    if(h.local){
-      const opts=LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}（${esc(v)}）</option>`).join("");
-      return `<article class="hunt"><header><h3>${esc(h.name)}</h3></header><p>${esc(h.desc)}</p>
-        <label class="kw">搜什么 <select id="lkw">${opts}</select></label>${o.who?`<div class="who">只看：${esc(o.who)}</div>`:""}
-        <div class="links">${local(o).map(([t,u],i)=>A(u,t,i===0?"buy":"")).join("")}</div><div class="tip">${esc(h.tip)}</div></article>`;
-    }
     let links="";
     if(h.onlyAuction)links=A(ebay(h,o,"auc"),"eBay 拍卖·快结束","buy");
     else{links=A(ebay(h,o,"buy"),"eBay 一口价·最便宜","buy")+(h.auction?A(ebay(h,o,"auc"),"eBay 拍卖"):"")+A(ebay(h,o,"sold"),"eBay 成交价");}
@@ -304,7 +388,74 @@ const render=()=>{
       <p>${esc(h.desc)}</p>${o.who?`<div class="who">只看：${esc(o.who)}</div>`:""}
       <div class="links">${links}</div><div class="tip">${esc(h.tip)}</div></article>`;
   }).join("");
+  renderNear();
 };
+
+const renderNear=()=>{
+  const [a]=near2(nb.lat,nb.lon);
+  $("where").textContent="📍 "+nb.label+(nb.zip?" "+nb.zip:"")+" · "+nb.rad+" 英里内";
+  const u=usSize(nb.eu);$("usz").textContent=u?"= 美码 "+u:"";
+  const tile=(c)=>{
+    const opts=c.cards?`<label class="kw">搜什么 <select id="lkw">${LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:"";
+    const extra=c.shoe&&u?`<small>美码 ${u}</small>`:c.clothes&&nb.csz?`<small>${esc(nb.csz)} 码</small>`:"";
+    const price=c.max?`<label class="price">≤ $<input type="number" min="1" step="5" data-n="${c.id}" value="${nlim(c)}" aria-label="${esc(c.t)} 最高价格"></label>`:"";
+    return `<article class="hunt"><header><h3>${esc(c.t)}${extra}</h3>${price}</header>${opts}
+      <div class="links">${nearLinks(c).map(([t,u2,k])=>A(u2,t,k)).join("")}</div></article>`;
+  };
+  $("nearby").innerHTML=NEAR.map(tile).join("")+`<article class="hunt"><header><h3>Yard sale / 遗产甩卖 / 跳蚤市场</h3></header>
+    <p>周末附近的车库甩卖、搬家甩卖、遗产甩卖，什么都能淘。</p>
+    <div class="links">${yardLinks().map(([t,u2,k])=>A(u2,t,k)).join("")}</div>
+    <div class="tip">早点去，带现金和零钱；遗产甩卖最后一天常常半价。想找卡就直接问 “Any sports cards?”。</div></article>`;
+  const cs=$("city");if(!cs.options.length){cs.innerHTML=`<option value="">—</option>`+CL.map((c,i)=>`<option value="${i}">${esc(c[1])}, ${esc(c[2])}</option>`).join("");}
+  $("zip").value=nb.zip||"";$("rad").value=String(nb.rad);$("eu").value=nb.eu||"";$("csz").value=nb.csz||"";
+};
+const msg=t=>{$("locmsg").textContent=t;};
+const setLoc=(o)=>{nb={...nb,...o};nsave();renderNear();};
+const reverse=async(lat,lon)=>{
+  try{
+    const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=en");
+    if(!r.ok)throw 0;const j=await r.json();
+    const st2=(j.principalSubdivisionCode||"").replace(/^US-/,"");
+    return {zip:(j.postcode||"").slice(0,5),city:j.city||j.locality||"",st:st2};
+  }catch(e){return null;}
+};
+$("geo").addEventListener("click",()=>{
+  if(!navigator.geolocation){msg("这个浏览器不支持定位，请填邮编或选城市。");return;}
+  msg("正在定位…");
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const lat=p.coords.latitude,lon=p.coords.longitude,[a]=near2(lat,lon);
+    setLoc({lat,lon,label:"你的位置（靠近 "+a.c[1]+"）",zip:"",city:a.c[1],st:a.c[2]});
+    msg("定位成功，下面的链接都已经按你周围 "+nb.rad+" 英里重新生成。");
+    const g=await reverse(lat,lon);
+    if(g&&g.city){setLoc({label:g.city+", "+(g.st||a.c[2]),zip:g.zip,city:g.city,st:g.st||a.c[2]});}
+  },e=>{
+    msg(e.code===1?"定位被拦住了。在 Claude 里预览时不能定位，用 GitHub 网页版打开就可以；也可以直接填邮编或选城市。":"没定位到，请填邮编或选城市。");
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+});
+$("zip").addEventListener("change",async e=>{
+  const z=e.target.value.trim();
+  if(!/^[0-9]{5}$/.test(z)){msg("邮编是 5 位数字。");return;}
+  setLoc({zip:z});
+  try{
+    const r=await fetch("https://api.zippopotam.us/us/"+z);if(!r.ok)throw 0;
+    const j=await r.json(),pl=j.places[0];
+    setLoc({lat:+pl.latitude,lon:+pl.longitude,city:pl["place name"],st:pl["state abbreviation"],label:pl["place name"]+", "+pl["state abbreviation"]});
+    msg("已换到邮编 "+z+"。");
+  }catch(x){setLoc({city:"",label:nb.label.replace(/^邮编 [0-9]{5} · /,"")});msg("邮编 "+z+" 已用在 eBay 本地自取上；Craigslist 和地图还用之前的位置，可以再选一下最近的城市。");}
+});
+$("city").addEventListener("change",e=>{
+  const c=CL[+e.target.value];if(!c)return;
+  setLoc({lat:c[3],lon:c[4],label:c[1]+", "+c[2],city:c[1],st:c[2],zip:""});
+  msg("已换到 "+c[1]+"。想更准就填邮编。");
+});
+$("rad").addEventListener("change",e=>setLoc({rad:+e.target.value}));
+$("eu").addEventListener("change",e=>setLoc({eu:+e.target.value||0}));
+$("csz").addEventListener("change",e=>setLoc({csz:e.target.value}));
+$("nf").addEventListener("submit",e=>e.preventDefault());
+$("nearby").addEventListener("change",e=>{
+  if(e.target.id==="lkw"){st.localKw=e.target.value;try{localStorage.setItem("hunter2",JSON.stringify(st));}catch(x){}renderNear();return;}
+  const i=e.target.closest("input[data-n]");if(!i)return;nb.max={...nb.max,[i.dataset.n]:Math.max(1,+i.value||1)};nsave();renderNear();
+});
 
 const bm="javascript:"+$("bm").textContent.split("\n").map(s=>s.trim()).join("");
 $("bmview").textContent=bm;
@@ -313,7 +464,7 @@ $("copy").addEventListener("click",async()=>{
   catch(e){$("copied").textContent="复制失败：请手动全选上面的代码复制";}
 });
 $("f").addEventListener("input",render);
-$("hunts").addEventListener("change",e=>{if(e.target.id==="lkw"){st.localKw=e.target.value;try{localStorage.setItem("hunter2",JSON.stringify(st));}catch(x){}render();return;}const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
+$("hunts").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
 $("f").addEventListener("change",render);
 $("f").addEventListener("submit",e=>e.preventDefault());
 load();render();
