@@ -9,116 +9,141 @@
 <style>
 /* VOICE: 卡店柜台上的实用工具，直接、干脆
    IDEA: 一排贴在卡砖上的价格标签，每个标签就是一种“猎物”
-   PICTURE: 五张猎物卡片本身就是主画面，点了就搜
+   PICTURE: 猎物卡片本身就是主画面：标题、限价、一两个大按钮
    COLOUR and TYPE: 白底黑字，Topps 红做唯一强调；Barlow Condensed 标题 + Noto Sans SC 正文
-   LAYOUT: 顶部一行设置，下面猎物卡片网格，再下面比价书签和避坑指南 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#f6f5f3,#1b1b1b);--red:light-dark(#d7141a,#ff4a4f);--redbg:light-dark(#fff0f0,#2a1414)}
+   LAYOUT: 顶部黑条放标题和三个标签页，下面一次只显示一页 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e2e2e2,#2e2e2e);--card:light-dark(#f6f5f3,#1b1b1b);--red:light-dark(#d7141a,#ff4a4f);--redbg:light-dark(#fff0f0,#2a1414);--bar:#141414}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,4vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
-h1{font:800 clamp(34px,5vw,52px)/1.05 "Barlow Condensed","Noto Sans SC",sans-serif;margin:0 0 8px}
-h1 span{color:var(--red)}
-h2{font:700 22px/1.25 "Noto Sans SC",sans-serif;margin:0 0 12px}
-.lead{color:var(--mute);margin:0;max-width:64ch}
-.panel{background:var(--card);border-radius:14px;padding:18px 20px}
-.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:end}
-@media(max-width:860px){.set{grid-template-columns:minmax(0,1fr)}}
-label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
-input[type=text],input[type=number]{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.range{display:flex;align-items:center;gap:10px}
-.range input[type=range]{flex:1;accent-color:var(--red);height:44px}
-.range b{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap;min-width:3.2em;text-align:right}
-.opts{display:flex;flex-wrap:wrap;gap:8px 16px}
-.opt{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;min-height:36px}
-.opt input{accent-color:var(--red);width:18px;height:18px}
+html{scroll-padding-top:120px}
+.top{background:var(--bar);color:#fff;position:sticky;top:0;z-index:10;border-bottom:4px solid var(--red)}
+.topin{max-width:1240px;margin:0 auto;padding:14px max(5vw,16px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
+h1{font:800 clamp(30px,4.4vw,46px)/1 "Barlow Condensed","Noto Sans SC",sans-serif;margin:0}
+h1 span{color:#ff4a4f}
+.sub{margin:4px 0 12px;color:#bdbdbd;font-size:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;color:#d6d6d6;text-decoration:none;font-weight:700;font-size:16px;padding:12px 16px 12px;border-radius:10px 10px 0 0;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.band{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 40px}
+.view[hidden]{display:none}
+h2{font:700 21px/1.3 "Noto Sans SC",sans-serif;margin:0 0 12px}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+input[type=text],input[type=number],select{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.hunts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;margin-top:20px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
+@media(min-width:900px){.filters{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{margin:0;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.hunts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .hunt{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
-.hunt header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.hunt h3{margin:0;font:700 19px/1.3 "Noto Sans SC",sans-serif}
-.price{display:flex;align-items:center;gap:4px;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap}
-.price input{width:84px;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--red);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.hunt.hot{border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+.hunt header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hunt h3{margin:0;font:700 18px/1.3 "Noto Sans SC",sans-serif}
+.hunt h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-bottom:4px}
+.price{flex:none;display:flex;align-items:center;gap:4px;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap;margin:0}
+.price input{flex:none;width:84px;min-height:40px;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--red);padding:6px 8px}
 .hunt p{margin:0;color:var(--mute);font-size:14px}
-.who{font-weight:700;font-size:15px;margin-top:4px}
-.links{display:flex;flex-wrap:wrap;gap:6px}
+.who{font-weight:700;font-size:14px}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.go a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:2px solid var(--ink);color:var(--ink)}
+.go a.buy{background:var(--red);border-color:var(--red);color:#fff}
+.more summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
-.links a.buy{background:var(--red);border-color:var(--red);color:#fff}
-.kw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0}
-.kw select{flex:1;font-family:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .tip{font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
-button{font-family:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.steps{margin:0;padding-left:1.3em}.steps li{margin:6px 0}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;max-height:140px;white-space:pre-wrap;word-break:break-all}
+.note{font-size:13px;color:var(--mute)}
+.foot{margin-top:16px}
+.ok{color:var(--red);font-size:14px;margin:0;min-height:1.2em}
+button{font-family:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.loc{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.locmain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#geo{background:var(--red);color:#fff}
+.where{font-weight:700;font-size:17px}
+.locmore summary{cursor:pointer;font-size:14px;color:var(--mute);margin-top:8px;min-height:36px;display:flex;align-items:center}
+.locgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px 14px;padding-top:6px;align-items:start}
+.locgrid .note{display:block;margin-top:4px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cats button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px}
+.cats button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#nearby .hunt{max-width:760px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:14px;padding:18px 20px}
+.steps{margin:0;padding-left:1.3em}.steps li{margin:6px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;max-height:140px;white-space:pre-wrap;word-break:break-all}
 .warn{margin:0;padding:0;list-style:none}
 .warn li{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:0 0 12px}
-.note{font-size:13px;color:var(--mute)}
-.ok{color:var(--red);font-size:14px}
-.big{font:800 clamp(30px,4vw,42px)/1.05 "Barlow Condensed","Noto Sans SC",sans-serif;margin:0 0 6px}
-.locbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px 16px;align-items:end}
-.locbar select{width:100%;font-family:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-.locbar .geo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.locbar #geo{background:var(--red)}
-.where{font-weight:700;font-size:17px}
-.locbar .ok{grid-column:1/-1;margin:0;min-height:1.2em}
-.locbar .note{display:block;margin-top:4px}
-.hunt h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+@media(max-width:600px){.sub{display:none}.topin{padding-top:10px}.tabs a{padding:10px 12px;font-size:15px}h1{font-size:30px;margin-bottom:6px}.band{padding-top:16px}}
+@media(prefers-reduced-motion:no-preference){.go a,.cats button,.chip span{transition:background .15s,color .15s}}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1>篮球卡<span>捡漏</span>猎手</h1>
-  <p class="lead">不用填人名，点一下就搜全网最便宜的：兑换签字卡、SuperFractor 1/1、印刷版 1/1、快结束的 1/1 拍卖。每种的最高价可以单独改。只搜篮球，默认只要 Topps / Bowman、2023 年以后的卡。</p>
-  <p class="lead" style="margin-top:8px"><a href="#near" style="color:var(--red);font-weight:700">↓ 附近二手捡漏</a>：自动定位，一键搜你周围的耳机、黑胶、显示器、游戏机、厨电、家具、外套、球鞋、球星卡和周末 yard sale。</p>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><h1>篮球卡<span>捡漏</span>猎手</h1><p class="sub">一键搜全网便宜卡和你附近的二手好货</p></div>
+    <nav class="tabs" aria-label="页面">
+      <a href="#cards" data-tab="cards">找卡</a>
+      <a href="#near" data-tab="near">附近二手</a>
+      <a href="#tools" data-tab="tools">书签和避坑</a>
+    </nav>
+  </div>
 </header>
 
-<main class="band" style="padding-top:0">
-  <form class="panel set" id="f">
-    <div>
-      <label for="who">只看某个球员（可留空）</label>
-      <input type="text" id="who" placeholder="比如 Kawhi Leonard">
-    </div>
-    <div class="opts">
-      <label class="opt"><input type="checkbox" id="topps" checked> 只要 Topps / Bowman</label>
-      <label class="opt"><input type="checkbox" id="us"> 只看美国卖家</label>
-      <label class="opt"><input type="checkbox" id="pro" checked> 排除大学 / G 联赛 / OTE / 女篮联赛</label>
-      <label class="opt"><input type="checkbox" id="recent" checked> 只要 2023 年以后的卡</label>
+<main>
+<section class="view band" id="v-cards" data-view="cards">
+  <form class="filters" id="f">
+    <input type="text" id="who" placeholder="只看某个球员，比如 Kawhi Leonard（可留空）" aria-label="只看某个球员">
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="topps" checked><span>只要 Topps / Bowman</span></label>
+      <label class="chip"><input type="checkbox" id="recent" checked><span>2023 年以后</span></label>
+      <label class="chip"><input type="checkbox" id="pro" checked><span>排除大学 / G 联赛 / 女篮</span></label>
+      <label class="chip"><input type="checkbox" id="us"><span>只看美国卖家</span></label>
     </div>
   </form>
-
   <div class="hunts" id="hunts"></div>
-  <p class="note" style="margin-top:14px">红色按钮 = 最推荐先点的。eBay 一口价按“价格+运费”从低到高。打开后点页面上方的“❤ Save this search（保存搜索）”，再在 eBay App 里开通知，有新货上架会直接推送给你。</p>
-</main>
-
-<section class="band" id="near" style="padding-top:0">
-  <h2 class="big">附近二手捡漏</h2>
-  <p class="lead" style="margin-bottom:14px">点“定位我的位置”，下面每一类都会自动按你周围多少英里内去搜 Craigslist、Facebook Marketplace、OfferUp 和 eBay 本地自取，还能在地图上找附近的二手店、唱片店、卡店。鞋码和衣服尺码填一次就记住了。</p>
-  <form class="panel locbar" id="nf">
-    <div class="geo"><button type="button" id="geo">定位我的位置</button><span class="where" id="where"></span></div>
-    <div><label for="zip">邮编</label><input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="95060"></div>
-    <div><label for="city">或者选城市</label><select id="city"></select></div>
-    <div><label for="rad">范围</label><select id="rad"><option value="5">5 英里</option><option value="10">10 英里</option><option value="25">25 英里</option><option value="50">50 英里</option></select></div>
-    <div><label for="eu">鞋码（欧码）</label><input type="number" id="eu" step="0.5" min="35" max="52"><span class="note" id="usz"></span></div>
-    <div><label for="csz">衣服尺码</label><select id="csz"><option value="">不限</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option></select></div>
-    <p class="ok" id="locmsg" role="status"></p>
-  </form>
-  <div class="hunts" id="nearby"></div>
-  <p class="note" style="margin-top:14px">Craigslist 按你的坐标和范围筛；Facebook 和 OfferUp 用的是你账号或浏览器里的位置，第一次打开可能要在页面上允许定位或改一下位置。见面交易选公共场所，先看东西再付钱，别提前转账。</p>
+  <p class="note foot">eBay 一口价按“价格 + 运费”从低到高。打开后点 “Save this search”，在 eBay App 开通知，有新货会推送给你。</p>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="view band" id="v-near" data-view="near">
+  <form class="loc" id="nf">
+    <div class="locmain">
+      <button type="button" id="geo">定位我的位置</button>
+      <div class="where" id="where"></div>
+    </div>
+    <details class="locmore">
+      <summary>换位置、范围和尺码</summary>
+      <div class="locgrid">
+        <div><label for="zip">邮编</label><input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="95060"></div>
+        <div><label for="city">或者选城市</label><select id="city"></select></div>
+        <div><label for="rad">范围</label><select id="rad"><option value="5">5 英里</option><option value="10">10 英里</option><option value="25">25 英里</option><option value="50">50 英里</option></select></div>
+        <div><label for="eu">鞋码（欧码）</label><input type="number" id="eu" step="0.5" min="35" max="52"><span class="note" id="usz"></span></div>
+        <div><label for="csz">衣服尺码</label><select id="csz"><option value="">不限</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option></select></div>
+      </div>
+    </details>
+    <p class="ok" id="locmsg" role="status"></p>
+  </form>
+  <div class="cats" id="cats" role="tablist" aria-label="想找什么"></div>
+  <div id="nearby"></div>
+  <p class="note foot">Craigslist 按你的位置和范围筛；Facebook 和 OfferUp 用你账号或浏览器里的位置。见面交易选公共场所，先看东西再付钱，别提前转账。</p>
+</section>
+
+<section class="view band" id="v-tools" data-view="tools">
   <div class="cols">
     <div class="panel">
       <h2>比价书签：在 eBay 页面上一键挑出好货</h2>
       <ol class="steps">
         <li>点“复制书签代码”，在电脑浏览器新建一个书签，<b>网址栏粘贴代码</b>，名字随便起。</li>
-        <li>打开上面任意一个 eBay 搜索结果，点一下书签。</li>
-        <li>弹出的表格按总价排好序，并自动打标签：<b>兑换卡</b>、<b>1/1</b>、<b>印刷版</b>、<b>SuperFractor</b>、<b>可议价</b>、<b>海外卖家（可能有关税）</b>、<b>拍卖出价次数和剩余时间</b>；几块钱却写着 “FoilFractor #/1” 的会标<b>“疑似标错”</b>；兑换卡标题里没写平行和编号的会标<b>“没写平行·看图”</b>，这种最值得点开看大图。拍卖页面会自动按快结束排序。</li>
-        <li>点“复制结果”，可以把整张表发给朋友或者发给 Claude 帮你挑。</li>
-        <li>在“成交价”页面点一次，它会记住成交中位价；回到在售页面再点，低于中位价八折的会标<b>“便宜”</b>。</li>
+        <li>打开“找卡”里任意一个 eBay 搜索结果，点一下书签。</li>
+        <li>弹出的表格按总价排好序，自动标出<b>兑换卡</b>、<b>1/1</b>、<b>印刷版</b>、<b>可议价</b>、<b>海外卖家</b>、<b>拍卖剩余时间</b>；“FoilFractor #/1” 只卖几块的标<b>疑似标错</b>；兑换过的标<b>废卡</b>。</li>
+        <li><b>看图模式</b>：勾上以后，整页卡片变成大图墙。兑换卡标题没写平行的会标<b>“没写平行·看图”</b>，直接读卡面 “You are due to receive a …” 那一行，不用一张张点进去。</li>
+        <li>在“成交价”页面点一次，它会记住成交中位价；回到在售页面再点，低于中位价八折的标<b>便宜</b>。</li>
       </ol>
       <div class="bar"><button type="button" id="copy">复制书签代码</button><span class="ok" id="copied" role="status"></span></div>
       <pre id="bmview"></pre>
@@ -127,18 +152,19 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <div>
       <h2>避坑指南（都是实际搜出来的教训）</h2>
       <ul class="warn">
-        <li><b>标题没写的兑换卡，可能是 1/1。</b>兑换卡卖家常常只抄卡背的名字和编号，比如 “Carbon Ink Redemption Card #CI-TF”，卡面上其实印着 “Superfractor Parallel”。点开大图看 “You are due to receive a …” 那一行。</li>
-        <li><b>“FoilFractor #/1” 只卖几块的，基本都是标错。</b>实际点开看过，卡背没有编号，就是普通卡。真 1/1 的卡背或正面一定印着 “1/1”。</li>
-        <li><b>印刷版（Printing Plate）是最便宜的真 1/1。</b>每张卡分青、品红、黄、黑四块，每块一张；冷门球员 $25–40 就能买到，名宿签字的印刷版也只要 $40 左右。</li>
-        <li><b>很多 “Superfractor” 不是 1/1。</b>比如 “Orange Superfractor /250”、2007 年 Stadium Club “Superfractor /50”。只认金色漩涡纹 + 印着 1/1 的。</li>
+        <li><b>标题没写平行的兑换卡，可能是好平行。</b>卖家常常只抄卡背的名字和编号。见过标题只写 “Bowman Will Riley Redemption”、卡面是 Blue Refractor 的；也见过同一张 Geometric 平行，标题没写的比写了的便宜 $40。</li>
+        <li><b>兑换卡看清过期日期。</b>卡面下方写着 “Expires …”，过期了 Topps 不给兑。标题写 USED、REDEEMED 的是兑换过的废卡。</li>
+        <li><b>“FoilFractor #/1” 只卖几块的，基本都是标错。</b>真 1/1 的卡背或正面一定印着 “1/1”。</li>
+        <li><b>标题里塞热门词很常见。</b>写着 “Gold Vinyl”、“Superfractor”、“Logoman” 的便宜卡，点开大多是普通卡或 X-fractor，一定看照片上的编号。</li>
+        <li><b>印刷版（Printing Plate）是最便宜的真 1/1。</b>冷门球员 $25–40，名宿签字的印刷版 $40 左右。</li>
         <li><b>Bowman 的 “Rookie Redemption” 是卡名，不是兑换卡。</b>几块钱一张，别搞混。</li>
-        <li><b>兑换卡要看码没刮开</b>，等货可能几周到一年；球员不签会被 Topps 换成别的卡。Panini 的兑换卡风险更大。</li>
-        <li><b>海外卖家要算上运费和关税。</b>比如澳大利亚寄过来，运费 $20 左右，到货前还要付进口关税，要等两三周。</li>
-        <li><b>多用 “Make Offer（议价）”。</b>一口价的卡大多能砍 10–20。标题写了 1/1 但寄来不是，可以用 eBay 退款保障退钱。</li>
+        <li><b>海外卖家要算运费和关税。</b>澳大利亚寄过来运费 $20 左右，还要付进口关税，等两三周。</li>
+        <li><b>多用 “Make Offer（议价）”。</b>一口价大多能砍 10–20。</li>
       </ul>
     </div>
   </div>
 </section>
+</main>
 
 <script type="text/plain" id="bm">(()=>{
 const num=t=>{const m=String(t||'').replace(/,/g,'').match(/[0-9]+(\.[0-9]+)?/);return m?parseFloat(m[0]):0;};
@@ -169,7 +195,7 @@ const lm=tx.match(/((?:[0-9]+[dhms] ?){1,3}) left/i);
 const used=/\bused\b|redeemed|already used|code used/i.test(ti);
 if(red&&used)tags.push('已兑换过·废卡');
 if(red&&!used)tags.push('兑换卡');
-const blind=red&&!used&&!one&&!/\/\s*[0-9]+|refractor|parallel|gold|orange|green|blue|purple|\bred\b|plate|base|wave|shimmer|mini-diamond|x-fractor/i.test(ti);
+const blind=red&&!used&&!one&&!/\/\s*[0-9]+|refractor|parallel|gold|orange|green|blue|purple|\bred\b|pink|aqua|yellow|teal|bronze|silver|platinum|rainbow|lava|plate|base|wave|shimmer|mini-diamond|x-fractor|mojo|geometric|\bgeo\b|speckle|negative|prism|atomic|pyrrol|scarlet|winter/i.test(ti);
 if(blind)tags.push('没写平行·看图');
 if(/printing plate/i.test(ti))tags.push('印刷版');
 if(/superfractor/i.test(ti))tags.push('SuperFractor');
@@ -180,7 +206,8 @@ if(intl)tags.push('海外·'+fm[1].trim()+'·可能有关税');
 if(offer)tags.push('可议价');
 if(bm||lm)tags.push('拍卖'+(bm?' '+bm[1]+' 次出价':'')+(lm?' · 剩 '+lm[1].trim():''));
 let left=1e9;if(lm){const g=lm[1];const d=(g.match(/([0-9]+)d/)||[0,0])[1],h=(g.match(/([0-9]+)h/)||[0,0])[1],mi=(g.match(/([0-9]+)m/)||[0,0])[1];left=d*1440+h*60+ +mi;}
-rows.push({ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,used:used,blind:blind,one:one,fake:fake,recent:recent,intl:intl,left:left,tags:tags});
+const im=li.querySelector('img');const img=im?(im.getAttribute('src')||im.getAttribute('data-src')||''):'';
+rows.push({img:img,ti:ti,p:p,sh:sh,t:t,u:a.href.split('?')[0],red:red,used:used,blind:blind,one:one,fake:fake,recent:recent,intl:intl,left:left,tags:tags});
 });
 const ref=rows.filter(r=>!r.fake).map(r=>r.t).sort((x,y)=>x-y);
 const med=ref.length?ref[Math.floor(ref.length/2)]:0;
@@ -208,13 +235,18 @@ const mk=(opts,v)=>{const se=document.createElement('select');se.style.cssText='
 const sel=mk([['real','隐藏疑似标错'],['all','全部'],['one','只看 1/1'],['red','只看兑换卡'],['blind','只看没写平行的兑换卡']],/1\/1|superfractor|printing plate/.test(kw)&&!/-superfractor/.test(kw)?'one':/redemption card/.test(kw)?'blind':'real');
 const srt=mk([['t','按总价（含运费）'],['left','按快结束']],/LH_Auction=1/.test(location.search)?'left':'t');
 const ck=(label,on)=>{const l=document.createElement('label');l.style.cssText='display:inline-flex;gap:6px;align-items:center;';const c=document.createElement('input');c.type='checkbox';c.checked=on;l.append(c,document.createTextNode(label));bar.append(l);return c;};
-const cb=ck('只看 2023 年以后',true);const us=ck('隐藏海外卖家',false);
+const cb=ck('只看 2023 年以后',true);const us=ck('隐藏海外卖家',false);const pic=ck('看图模式（大图读卡面）',sel.value==='blind');
+const gd=document.createElement('div');gd.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;';box.append(gd);
+const wide=()=>{box.style.width=pic.checked?'min(1120px,calc(100vw - 24px))':'min(680px,calc(100vw - 24px))';};
 const tb=document.createElement('table');tb.style.cssText='width:640px;max-width:100'+String.fromCharCode(37)+';border-collapse:collapse;';box.append(tb);
 let shown=[];
-const draw=()=>{tb.innerHTML='';const v=sel.value;
+const draw=()=>{tb.innerHTML='';gd.innerHTML='';wide();const v=sel.value;
 shown=rows.filter(r=>(!cb.checked||r.recent)&&(!us.checked||!r.intl)&&(v==='all'||(v==='one'&&r.one&&!r.fake)||(v==='red'&&r.red)||(v==='blind'&&r.blind)||(v==='real'&&!r.fake&&!r.used)));
 shown.sort((x,y)=>srt.value==='left'?x.left-y.left:x.t-y.t);
 if(!shown.length){const tr=tb.insertRow();tr.insertCell().textContent='这一页没有符合的卡。';return;}
+if(pic.checked){shown.forEach(r=>{const f=document.createElement('a');f.href=r.u;f.target='_blank';f.rel='noopener';f.style.cssText='display:block;border:1px solid rgb(225,225,225);border-radius:10px;overflow:hidden;color:black;text-decoration:none;background:'+(r.deal?'rgb(255,236,236)':'white')+';';
+const i=document.createElement('img');i.src=r.img.replace(/s-l[0-9]+/,'s-l500');i.loading='lazy';i.style.cssText='display:block;width:100'+String.fromCharCode(37)+';height:300px;object-fit:contain;background:rgb(245,245,245);';
+const c=document.createElement('div');c.style.cssText='padding:6px 8px;font-size:12px;line-height:1.35;';const b=document.createElement('b');b.textContent='$'+r.t+'  ';b.style.fontSize='15px';c.append(b,document.createTextNode(r.tags.join(' · ')));const tt=document.createElement('div');tt.textContent=r.ti;tt.style.color='rgb(90,90,90)';c.append(tt);f.append(i,c);gd.append(f);});return;}
 shown.forEach(r=>{const tr=tb.insertRow();tr.style.borderBottom='1px solid rgb(230,230,230)';if(r.deal)tr.style.background='rgb(255,236,236)';
 const c1=tr.insertCell();c1.style.cssText='padding:6px 8px 6px 0;white-space:nowrap;font-weight:700;vertical-align:top;';c1.textContent='$'+r.t;
 const c2=tr.insertCell();c2.style.cssText='padding:6px 0;vertical-align:top;';
@@ -222,7 +254,7 @@ r.tags.forEach(g=>{const d=document.createElement('span');d.textContent=g;const 
 const a=document.createElement('a');a.href=r.u;a.target='_blank';a.rel='noopener';a.textContent=r.ti;a.style.cssText='display:block;color:rgb(20,60,180);';c2.append(a);
 const s=document.createElement('div');s.style.cssText='color:rgb(120,120,120);font-size:12px;';s.textContent='卡价 $'+r.p+(r.sh?' + 运费 $'+r.sh:' · 包邮或运费另算');c2.append(s);});};
 cp.onclick=()=>{const txt=shown.map(r=>'$'+r.t+' | '+r.tags.join(' ')+' | '+r.ti+' | '+r.u).join('\n');const done=()=>{cp.textContent='已复制';setTimeout(()=>{cp.textContent='复制结果';},1500);};try{navigator.clipboard.writeText(txt).then(done,()=>{window.prompt('复制下面的内容',txt);});}catch(e){window.prompt('复制下面的内容',txt);}};
-[sel,srt,cb,us].forEach(e=>e.onchange=draw);draw();document.body.append(box);
+[sel,srt,cb,us,pic].forEach(e=>e.onchange=draw);draw();document.body.append(box);
 })();</script>
 
 <script>
@@ -230,11 +262,11 @@ cp.onclick=()=>{const txt=shown.map(r=>'$'+r.t+' | '+r.tags.join(' ')+' | '+r.ti
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HUNTS=[
-  {id:"hide",name:"标题没写的 1/1 兑换卡（看图捡漏）",def:150,
-   desc:"比如有人在 Fanatics Collect 捡到的 TJ Ford：标题只写 “Carbon Ink … Redemption Card #CI-TF”，卡面上才印着 “Carbon Ink Superfractor Parallel”，实际是 1/1 签字。这里专门搜高端系列里标题没写平行、没写编号的兑换卡，打开看大图。",
-   q:"(\"redemption card\",redemption) (\"chrome black\",\"carbon ink\",dynasty,flawless,\"three\",\"luminaries\",finest,sapphire,\"cosmic chrome\",\"chrome\",\"bowman chrome\",\"inception\",\"definitive\") -superfractor -\"1/1\" -\"1 of 1\" -\"rookie redemption\" -used -redeemed -\"already used\" -\"code used\"",
-   needBrand:true,plain:"redemption card chrome black",comc:"redemption card",auction:true,fcq:"redemption card",
-   tip:"看卡面 “You are due to receive a …” 后面那行字：写 Superfractor、Printing Plate、1/1、Red /5、Gold /10 的才值钱；写 Base 或普通 Refractor 的不值。"},
+  {id:"hide",name:"标题没写平行的兑换卡（看图捡漏）",def:100,
+   desc:"卖家常常只抄卡背的名字和编号，卡面上其实写着平行版。见过：Will Riley 卡面是 Blue Refractor 只卖 $65；同一张 Sarr Geometric，标题没写的比写了的便宜 $40；还有 TJ Ford 的 Superfractor 1/1。",
+   q:"(redemption,\"redemption card\") (auto,autograph,autographs,signature,signatures,ink,marks,signs,signed) -used -redeemed -\"already used\" -\"code used\" -\"rookie redemption\" -refractor -parallel -gold -orange -green -blue -purple -red -pink -base -plate -superfractor -\"1/1\" -wrapper",
+   needBrand:true,plain:"redemption card auto",comc:"redemption card",auction:true,fcq:"redemption card",
+   tip:"读卡面 “You are due to receive a …” 那一行：写 Base 的是普通版；写 Refractor、Blue、Geometric、Purple、Mojo 这些是平行版，先去 eBay 搜同一张卡的成交价比一比；写 Superfractor、Printing Plate、1/1、Red、Gold 的直接下手。再看下面的 Expires 日期，过期的不要。"},
   {id:"red",name:"便宜兑换签字卡",def:50,hasYear:true,desc:"2025-26 赛季、签字卡的兑换卡。最便宜的十几块，Bronny、杨瀚森这种三四十块。",
    q:"(redemption,redemp) (auto,autograph,autographs,signature,signatures,ink,marks,signs) (2025-26,2025) -used -redeemed -\"already used\"",needBrand:false,plain:"redemption auto",comc:"redemption",
    tip:"打开后看图：码没刮开、标题不是 “Rookie Redemption”。"},
@@ -382,35 +414,61 @@ const render=()=>{
   const o=read();st=o;
   try{localStorage.setItem("hunter2",JSON.stringify(o));}catch(e){}
   $("hunts").innerHTML=HUNTS.map(h=>{
-    let links="";
-    if(h.onlyAuction)links=A(ebay(h,o,"auc"),"eBay 拍卖·快结束","buy");
-    else{links=A(ebay(h,o,"buy"),"eBay 一口价·最便宜","buy")+(h.auction?A(ebay(h,o,"auc"),"eBay 拍卖"):"")+A(ebay(h,o,"sold"),"eBay 成交价");}
-    links+=other(h,o).map(([t,u])=>A(u,t)).join("");
-    return `<article class="hunt"><header><h3>${esc(h.name)}</h3><label class="price">≤ $<input type="number" min="1" step="5" data-h="${h.id}" value="${lim(h)}" aria-label="${esc(h.name)} 最高价格"></label></header>
+    let main=[];
+    if(h.onlyAuction)main=[[ebay(h,o,"auc"),"eBay 拍卖","buy"],[ebay(h,o,"sold"),"eBay 成交价"]];
+    else{main=[[ebay(h,o,"buy"),"eBay 一口价","buy"]];if(h.auction)main.push([ebay(h,o,"auc"),"eBay 拍卖"]);main.push([ebay(h,o,"sold"),"eBay 成交价"]);}
+    const rest=other(h,o);
+    const hot=h.id==="hide";
+    return `<article class="hunt${hot?" hot":""}"><header><div>${hot?`<span class="badge">最容易捡漏</span>`:""}<h3>${esc(h.name)}</h3></div><label class="price">≤ $<input type="number" min="1" step="5" data-h="${h.id}" value="${lim(h)}" aria-label="${esc(h.name)} 最高价格"></label></header>
       <p>${esc(h.desc)}</p>${o.who?`<div class="who">只看：${esc(o.who)}</div>`:""}
-      <div class="links">${links}</div><div class="tip">${esc(h.tip)}</div></article>`;
+      <div class="go">${main.map(([u,t,k])=>A(u,t,k)).join("")}</div>
+      ${rest.length?`<details class="more"><summary>更多网站（${rest.length} 个）</summary><div class="links">${rest.map(([t,u])=>A(u,t)).join("")}</div></details>`:""}
+      <div class="tip">${esc(h.tip)}</div></article>`;
   }).join("");
   renderNear();
 };
 
+const YARD={id:"yard",t:"Yard sale / 跳蚤市场"};
+const CATS=[...NEAR,YARD];
 const renderNear=()=>{
-  const [a]=near2(nb.lat,nb.lon);
   $("where").textContent="📍 "+nb.label+(nb.zip?" "+nb.zip:"")+" · "+nb.rad+" 英里内";
   const u=usSize(nb.eu);$("usz").textContent=u?"= 美码 "+u:"";
-  const tile=(c)=>{
-    const opts=c.cards?`<label class="kw">搜什么 <select id="lkw">${LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:"";
+  const cur=CATS.find(c=>c.id===nb.cat)||CATS[0];
+  $("cats").innerHTML=CATS.map(c=>`<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id===cur.id}">${esc(c.t)}</button>`).join("");
+  let html;
+  if(cur.id==="yard"){
+    const L=yardLinks(),main=L.slice(0,2),rest=L.slice(2);
+    html=`<article class="hunt"><header><h3>Yard sale / 遗产甩卖 / 跳蚤市场</h3></header>
+      <p>周末附近的车库甩卖、搬家甩卖、遗产甩卖，什么都能淘。</p>
+      <div class="go">${main.map(([t,u2,k])=>A(u2,t,k)).join("")}</div>
+      <div class="links">${rest.map(([t,u2])=>A(u2,t)).join("")}</div>
+      <div class="tip">早点去，带现金和零钱；遗产甩卖最后一天常常半价。想找卡就直接问 “Any sports cards?”。</div></article>`;
+  }else{
+    const c=cur;
+    const opts=c.cards?`<label>搜什么<select id="lkw">${LOCALKW.map(([v,t])=>`<option value="${esc(v)}"${(st.localKw||LOCALKW[0][0])===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:"";
     const extra=c.shoe&&u?`<small>美码 ${u}</small>`:c.clothes&&nb.csz?`<small>${esc(nb.csz)} 码</small>`:"";
     const price=c.max?`<label class="price">≤ $<input type="number" min="1" step="5" data-n="${c.id}" value="${nlim(c)}" aria-label="${esc(c.t)} 最高价格"></label>`:"";
-    return `<article class="hunt"><header><h3>${esc(c.t)}${extra}</h3>${price}</header>${opts}
-      <div class="links">${nearLinks(c).map(([t,u2,k])=>A(u2,t,k)).join("")}</div></article>`;
-  };
-  $("nearby").innerHTML=NEAR.map(tile).join("")+`<article class="hunt"><header><h3>Yard sale / 遗产甩卖 / 跳蚤市场</h3></header>
-    <p>周末附近的车库甩卖、搬家甩卖、遗产甩卖，什么都能淘。</p>
-    <div class="links">${yardLinks().map(([t,u2,k])=>A(u2,t,k)).join("")}</div>
-    <div class="tip">早点去，带现金和零钱；遗产甩卖最后一天常常半价。想找卡就直接问 “Any sports cards?”。</div></article>`;
+    const L=nearLinks(c),maps=L.filter(x=>/^地图/.test(x[0])),sites=L.filter(x=>!/^地图/.test(x[0]));
+    html=`<article class="hunt"><header><h3>${esc(c.t)}${extra}</h3>${price}</header>${opts}
+      <div class="go">${sites.map(([t,u2,k])=>A(u2,t,k)).join("")}</div>
+      ${maps.length?`<div><div class="note">附近实体店</div><div class="links">${maps.map(([t,u2])=>A(u2,t.replace(/^地图：附近/,""))).join("")}</div></div>`:""}
+      ${c.shoe&&!u?`<div class="tip">在“换位置、范围和尺码”里填鞋码，会自动只搜你的尺码。</div>`:""}</article>`;
+  }
+  $("nearby").innerHTML=html;
   const cs=$("city");if(!cs.options.length){cs.innerHTML=`<option value="">—</option>`+CL.map((c,i)=>`<option value="${i}">${esc(c[1])}, ${esc(c[2])}</option>`).join("");}
   $("zip").value=nb.zip||"";$("rad").value=String(nb.rad);$("eu").value=nb.eu||"";$("csz").value=nb.csz||"";
 };
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;nb.cat=b.dataset.cat;nsave();renderNear();});
+const VIEWS=["cards","near","tools"];
+const show=()=>{
+  let v=(location.hash||"").slice(1);
+  if(!VIEWS.includes(v)){try{v=localStorage.getItem("hunter-tab")||"cards";}catch(e){v="cards";}if(!VIEWS.includes(v))v="cards";}
+  VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v;});
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.tab===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  try{localStorage.setItem("hunter-tab",v);}catch(e){}
+};
+window.addEventListener("hashchange",()=>{show();window.scrollTo(0,0);});
+show();
 const msg=t=>{$("locmsg").textContent=t;};
 const setLoc=(o)=>{nb={...nb,...o};nsave();renderNear();};
 const reverse=async(lat,lon)=>{
