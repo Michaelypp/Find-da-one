@@ -74,12 +74,14 @@ button{font-family:inherit;font-size:15px;font-weight:700;min-height:44px;paddin
 #nearby .hunt{max-width:760px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border-radius:14px;padding:18px 20px}
+.panel{background:var(--card);border-radius:14px;padding:18px 20px}.panel+.panel{margin-top:20px}
 .steps{margin:0;padding-left:1.3em}.steps li{margin:6px 0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;max-height:140px;white-space:pre-wrap;word-break:break-all}
 .warn{margin:0;padding:0;list-style:none}
 .warn li{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:0 0 12px}
+.kw{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;font-weight:700}.kw select{width:auto;flex:1;max-width:320px}
+h2.gap{margin-top:32px}
 @media(max-width:600px){.sub{display:none}.topin{padding-top:10px}.tabs a{padding:10px 12px;font-size:15px}h1{font-size:30px;margin-bottom:6px}.band{padding-top:16px}}
 @media(prefers-reduced-motion:no-preference){.go a,.cats button,.chip span{transition:background .15s,color .15s}}
 </style>
@@ -91,6 +93,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <nav class="tabs" aria-label="页面">
       <a href="#cards" data-tab="cards">找卡</a>
       <a href="#near" data-tab="near">附近二手</a>
+      <a href="#auc" data-tab="auc">仓库拍卖</a>
       <a href="#tools" data-tab="tools">书签和避坑</a>
     </nav>
   </div>
@@ -134,8 +137,25 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <p class="note foot">Craigslist 按你的位置和范围筛；Facebook 和 OfferUp 用你账号或浏览器里的位置。见面交易选公共场所，先看东西再付钱，别提前转账。</p>
 </section>
 
+<section class="view band" id="v-auc" data-view="auc">
+  <form class="filters" id="af">
+    <label class="kw">拍卖行搜什么<select id="akw"></select></label>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="abk" checked><span>只看篮球</span></label>
+    </div>
+  </form>
+  <h2>eBay 上没人注意的整批卡</h2>
+  <div class="hunts" id="lots"></div>
+  <h2 class="gap">拍卖行 · 遗产拍卖 · 政府和警方拍卖</h2>
+  <div class="hunts" id="houses"></div>
+  <h2 class="gap">附近的仓库（储物柜）拍卖</h2>
+  <div class="hunts" id="storage"></div>
+  <p class="note foot">位置和范围跟“附近二手”共用，在那一页定位或改邮编。想一键筛出拍卖页上可能有卡的拍品，用 <a href="#tools">书签和避坑</a> 里的“扫卡书签”。</p>
+</section>
+
 <section class="view band" id="v-tools" data-view="tools">
   <div class="cols">
+    <div>
     <div class="panel">
       <h2>比价书签：在 eBay 页面上一键挑出好货</h2>
       <ol class="steps">
@@ -149,6 +169,19 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
       <pre id="bmview"></pre>
       <p class="note">只读取你正在看的 eBay 页面，不登录、不下单，数据只存在你自己的浏览器里。</p>
     </div>
+    <div class="panel" id="scan">
+      <h2>扫卡书签：在拍卖页上一键找出可能有卡的拍品</h2>
+      <ol class="steps">
+        <li>跟上面一样，新建一个书签，网址栏粘贴下面的代码。</li>
+        <li>打开任意一个拍卖列表页：Lockerfox、StorageTreasures 的仓库拍卖，HiBid、LiveAuctioneers、MaxSold、ShopGoodwill、GovDeals 都可以。</li>
+        <li>点一下书签。它读这一页每个拍品的描述，按“球星卡、Topps、PSA、toploader、卡盒、rookie”这些词打分，<b>很可能有卡的直接在页面上加红框</b>，再弹出一个按分数排好的图墙。</li>
+        <li>翻到下一页再点一次。看中的拍品，截图发给 Claude，可以帮你看照片里是不是卡、大概值多少。</li>
+      </ol>
+      <div class="bar"><button type="button" id="copy2">复制扫卡书签</button><span class="ok" id="copied2" role="status"></span></div>
+      <pre id="bmview2"></pre>
+      <p class="note">只按文字判断：仓库拍卖的描述常常只写 “Boxes &amp; Totes”，照片里的卡它认不出来。只读你正在看的页面，不登录、不出价。</p>
+    </div>
+    </div>
     <div>
       <h2>避坑指南（都是实际搜出来的教训）</h2>
       <ul class="warn">
@@ -160,6 +193,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
         <li><b>Bowman 的 “Rookie Redemption” 是卡名，不是兑换卡。</b>几块钱一张，别搞混。</li>
         <li><b>海外卖家要算运费和关税。</b>澳大利亚寄过来运费 $20 左右，还要付进口关税，等两三周。</li>
         <li><b>多用 “Make Offer（议价）”。</b>一口价大多能砍 10–20。</li>
+        <li><b>仓库拍卖是赌整间。</b>只能看照片，赢了要自己把整间清空、交押金、付佣金；照片里没看到卡就别为了“可能有”出高价。</li>
+        <li><b>“没翻过（unsearched）”不一定是真的。</b>看卖家其它在售商品，全是挑出来的好卡单卖的，整批多半被挑过了。</li>
       </ul>
     </div>
   </div>
@@ -255,6 +290,51 @@ const a=document.createElement('a');a.href=r.u;a.target='_blank';a.rel='noopener
 const s=document.createElement('div');s.style.cssText='color:rgb(120,120,120);font-size:12px;';s.textContent='卡价 $'+r.p+(r.sh?' + 运费 $'+r.sh:' · 包邮或运费另算');c2.append(s);});};
 cp.onclick=()=>{const txt=shown.map(r=>'$'+r.t+' | '+r.tags.join(' ')+' | '+r.ti+' | '+r.u).join('\n');const done=()=>{cp.textContent='已复制';setTimeout(()=>{cp.textContent='复制结果';},1500);};try{navigator.clipboard.writeText(txt).then(done,()=>{window.prompt('复制下面的内容',txt);});}catch(e){window.prompt('复制下面的内容',txt);}};
 [sel,srt,cb,us,pic].forEach(e=>e.onchange=draw);draw();document.body.append(box);
+})();</script>
+
+<script type="text/plain" id="bm2">(()=>{
+const W=[[/sports? ?cards?|trading ?cards?|(baseball|basketball|football|hockey|nba|nfl|mlb) cards?|card (collection|lot|binder|album)|cards? binder|graded cards?/i,6,'球星卡'],
+[/\btopps\b|\bbowman\b|\bpanini\b|upper ?deck|\bfleer\b|\bdonruss\b|\bprizm\b|\bskybox\b|\bscore\b cards|\bleaf\b cards/i,6,'卡牌牌子'],
+[/\bpsa ?[0-9]*\b|\bbgs\b|\bsgc\b|\bbeckett\b|\bcgc\b|slabbed|graded/i,5,'评级卡'],
+[/toploaders?|top ?loaders?|penny sleeves?|card sleeves?|monster box|long ?box(es)?|card box(es)?|card case/i,5,'装卡用品'],
+[/rookie|\brc\b|autograph(ed)?|\bauto\b|refractor|numbered|1 ?\/ ?1|parallel|insert/i,3,'卡的用词'],
+[/wax box|hobby box|blaster|sealed (packs?|box(es)?)|unopened (packs?|box(es)?)|factory set/i,5,'未拆卡盒'],
+[/pokemon|pok.mon|yu-?gi-?oh|magic the gathering|\bmtg\b|one piece/i,3,'卡牌游戏'],
+[/jordan|lebron|kobe|curry|wembanyama|brady|ohtani|griffey|mantle/i,2,'球星名字'],
+[/memorabilia|collectibles?|comics?|comic books?|binders?|shoe ?box(es)?/i,1,'收藏类'],
+[/sporting goods|sports & outdoors|sports outdoors|toys/i,1,'体育/玩具']];
+const seen=new Set();const items=[];
+document.querySelectorAll('a[href]').forEach(a=>{
+const u=a.href.split('?')[0];if(!/^http/.test(u)||seen.has(u)||u===location.href.split('?')[0])return;
+let blk=a;for(let i=0;i<8;i++){const par=blk.parentElement;if(!par||par===document.body)break;if((par.innerText||'').length>1800)break;if(par.querySelectorAll('img').length>=2)break;const hs=new Set();par.querySelectorAll('a[href]').forEach(z=>hs.add(z.href.split('?')[0]));if(hs.size>3)break;blk=par;}
+const tx=(blk.innerText||'').replace(/\s+/g,' ').trim();if(tx.length<15)return;
+let s=0;const why=[];W.forEach(w=>{if(w[0].test(tx)){s+=w[1];why.push(w[2]);}});
+const pm=tx.match(/\$\s*([0-9][0-9,]*(\.[0-9]+)?)/);const pr=pm?parseFloat(pm[1].replace(/,/g,'')):0;
+const im=blk.querySelector('img');const img=im?(im.currentSrc||im.src||im.getAttribute('data-src')||''):'';
+seen.add(u);items.push({u:u,tx:tx,s:s,why:why,pr:pr,img:img,blk:blk});});
+const uniq=[];const used=new Set();items.sort((x,y)=>y.s-x.s).forEach(r=>{if(used.has(r.blk))return;used.add(r.blk);uniq.push(r);});
+uniq.forEach(r=>{if(r.s>=5){r.blk.style.outline='3px solid rgb(215,20,26)';r.blk.style.outlineOffset='2px';}});
+const old=document.getElementById('cardscan');if(old)old.remove();
+const box=document.createElement('div');box.id='cardscan';
+box.style.cssText='position:fixed;top:12px;right:12px;width:min(720px,calc(100vw - 24px));max-height:86vh;overflow:auto;z-index:2147483647;background:white;color:black;border:2px solid rgb(215,20,26);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px/1.45 system-ui,sans-serif;padding:14px;';
+const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;';
+const h=document.createElement('b');h.textContent='扫卡结果';h.style.fontSize='16px';
+const x=document.createElement('button');x.textContent='关闭';x.style.cssText='border:0;background:black;color:white;border-radius:8px;padding:8px 12px;cursor:pointer;';x.onclick=()=>box.remove();
+head.append(h,x);box.append(head);
+const hit=uniq.filter(r=>r.s>=5),maybe=uniq.filter(r=>r.s>=2&&r.s<5);
+const p=document.createElement('div');p.style.cssText='color:rgb(90,90,90);margin-bottom:8px;';
+p.textContent='这一页读到 '+uniq.length+' 个拍品：很可能有卡 '+hit.length+' 个（页面上已用红框标出），可能有 '+maybe.length+' 个。只按文字判断，照片里的卡认不出来，翻到下一页再点一次。';box.append(p);
+const se=document.createElement('select');se.style.cssText='padding:6px;font-size:14px;margin-bottom:8px;';[['5','很可能有卡'],['2','可能有卡'],['0','全部']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.append(op);});se.value=hit.length?'5':'2';box.append(se);
+const gd=document.createElement('div');gd.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;';box.append(gd);
+const draw=()=>{gd.innerHTML='';const v=+se.value;const L=uniq.filter(r=>r.s>=v);
+if(!L.length){gd.textContent='没有符合的拍品。';return;}
+L.forEach(r=>{const f=document.createElement('a');f.href=r.u;f.target='_blank';f.rel='noopener';f.style.cssText='display:block;border:1px solid rgb(225,225,225);border-radius:10px;overflow:hidden;color:black;text-decoration:none;background:'+(r.s>=5?'rgb(255,236,236)':'white')+';';
+if(r.img){const i=document.createElement('img');i.src=r.img;i.loading='lazy';i.style.cssText='display:block;width:100'+String.fromCharCode(37)+';height:170px;object-fit:cover;background:rgb(245,245,245);';f.append(i);}
+const c=document.createElement('div');c.style.cssText='padding:6px 8px;font-size:12px;line-height:1.35;';
+const b=document.createElement('b');b.textContent=(r.pr?'$'+r.pr+'  ':'')+'分数 '+r.s;b.style.fontSize='14px';c.append(b);
+const tg=document.createElement('div');tg.style.cssText='color:rgb(215,20,26);font-weight:700;margin:2px 0;';tg.textContent=r.why.join(' · ');c.append(tg);
+const tt=document.createElement('div');tt.style.color='rgb(90,90,90)';tt.textContent=r.tx.slice(0,180);c.append(tt);f.append(c);gd.append(f);});};
+se.onchange=draw;draw();document.body.append(box);
 })();</script>
 
 <script>
@@ -478,9 +558,92 @@ const renderNear=()=>{
   $("nearby").innerHTML=html;
   const cs=$("city");if(!cs.options.length){cs.innerHTML=`<option value="">—</option>`+CL.map((c,i)=>`<option value="${i}">${esc(c[1])}, ${esc(c[2])}</option>`).join("");}
   $("zip").value=nb.zip||"";$("rad").value=String(nb.rad);$("eu").value=nb.eu||"";$("csz").value=nb.csz||"";
+  renderAuc();
 };
 $("cats").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;nb.cat=b.dataset.cat;nsave();renderNear();});
-const VIEWS=["cards","near","tools"];
+
+/* ---------- 仓库拍卖 ---------- */
+const STN={AL:"alabama",AK:"alaska",AZ:"arizona",AR:"arkansas",CA:"california",CO:"colorado",CT:"connecticut",DE:"delaware",DC:"district-of-columbia",FL:"florida",GA:"georgia",HI:"hawaii",ID:"idaho",IL:"illinois",IN:"indiana",IA:"iowa",KS:"kansas",KY:"kentucky",LA:"louisiana",ME:"maine",MD:"maryland",MA:"massachusetts",MI:"michigan",MN:"minnesota",MS:"mississippi",MO:"missouri",MT:"montana",NE:"nebraska",NV:"nevada",NH:"new-hampshire",NJ:"new-jersey",NM:"new-mexico",NY:"new-york",NC:"north-carolina",ND:"north-dakota",OH:"ohio",OK:"oklahoma",OR:"oregon",PA:"pennsylvania",RI:"rhode-island",SC:"south-carolina",SD:"south-dakota",TN:"tennessee",TX:"texas",UT:"utah",VT:"vermont",VA:"virginia",WA:"washington",WV:"west-virginia",WI:"wisconsin",WY:"wyoming"};
+// eBay 整批卡：卖家不懂卡、标题写得含糊或拼错，竞争的人少
+const LOTS=[
+  {id:"l-store",name:"仓库 / 遗产 / 阁楼里翻出来的卡",def:150,
+   q:"(\"storage unit\",\"storage find\",\"estate sale\",\"estate find\",\"estate lot\",\"attic find\",\"garage find\",grandpa's,grandfather's,dad's) (cards,collection,lot,binder)",
+   desc:"清仓的人大多不懂卡，整箱整册按斤卖。照片里看到 toploader、评级卡、编号卡、未拆卡盒就值得点进去。",
+   tip:"放大每张照片找卡砖（PSA/BGS 塑料壳）和带编号的闪卡；描述写 “didn't go through” 的最有戏。"},
+  {id:"l-uns",name:"没人翻过的整批（unsearched）",def:100,
+   q:"(unsearched,\"not searched\",\"never searched\",untouched,\"as found\",\"didn't go through\",\"never gone through\") (cards,collection,lot,box,binder)",
+   desc:"卖家说自己没翻过的整批卡。真没翻过的里面常有被漏掉的新秀和平行卡。",
+   tip:"小心：有些卖家自称没翻过，其实好卡早被挑走了。看卖家其它在售的东西，全是挑过的单卡就别信。"},
+  {id:"l-bind",name:"卡册 / 鞋盒 / 长盒整批",def:100,
+   q:"(binder,shoebox,\"shoe box\",\"monster box\",longbox,\"long box\",\"storage box\") (cards,collection,lot)",
+   desc:"一整本卡册、一鞋盒、一长盒地卖，平均下来一张几分钱。适合想自己慢慢翻的。",
+   tip:"按快结束排，最后几分钟还没人出价的最便宜；运费常常比卡还贵，先看运费。"},
+  {id:"l-typo",name:"标题拼错的卡（别人搜不到）",def:100,who:true,
+   q:"(toops,\"tops chrome\",crome,bowmen,refactor,refracter,superfactor,autograh,autograf,rokie,rookei,baskteball,basketbal,baskeball,bascketball,prizim)",
+   desc:"标题拼错了，正常搜索搜不到，出价的人很少。拍卖快结束还没人出价的最容易捡到。",
+   tip:"只看拍卖、按快结束排。设好最高价，最后一分钟出价。"}
+];
+const AKW=[["sports cards","球星卡（全部）"],["basketball cards","篮球卡"],["card collection","整批收藏"],["topps","Topps"],["unopened box cards","未拆卡盒"],["autograph card","签字卡"]];
+let ak={kw:AKW[0][0],bk:true};
+try{const s=JSON.parse(localStorage.getItem("hunter-auc")||"null");if(s)ak={...ak,...s};}catch(e){}
+const asave=()=>{try{localStorage.setItem("hunter-auc",JSON.stringify(ak));}catch(e){}};
+const llim=h=>+(st.max[h.id]||h.def);
+const lotEbay=(h,mode)=>{
+  let q=(h.who&&st.who?st.who+" ":"")+h.q;
+  if(ak.bk)q+=" (basketball,nba)";
+  q+=" -reprint -custom -break -\"pick your\" -digital";
+  const p=new URLSearchParams({_nkw:q,_sacat:"212",_ipg:"240"});
+  if(mode==="auc"){p.set("LH_Auction","1");p.set("_sop","1");p.set("_udhi",llim(h));}
+  if(mode==="buy"){p.set("LH_BIN","1");p.set("_sop","15");p.set("_udhi",llim(h));}
+  if(mode==="sold"){p.set("LH_Sold","1");p.set("LH_Complete","1");p.set("_sop","13");}
+  if(st.us)p.set("LH_PrefLoc","1");
+  return "https://www.ebay.com/sch/i.html?"+p.toString();
+};
+const akw=()=>{let k=(st.who?st.who+" ":"")+ak.kw;if(ak.bk&&!/basketball/.test(k)&&ak.kw!=="topps")k=k.replace("sports cards","basketball cards");if(ak.bk&&ak.kw==="topps")k+=" basketball";return k.trim();};
+const houseLinks=()=>{
+  const k=akw(),e=encodeURIComponent(k),s2=(nb.st||"CA").toLowerCase();
+  return {
+    main:[["HiBid 拍卖会","https://hibid.com/lots?q="+e,"buy"],["LiveAuctioneers","https://www.liveauctioneers.com/search/?keyword="+e],["Invaluable","https://www.invaluable.com/search?keyword="+e]],
+    more:[["ShopGoodwill",sgw(k)],["GovDeals 政府清仓","https://www.govdeals.com/en/search?kWord="+e],["AuctionZip 体育卡专场","https://www.auctionzip.com/sports.html"],["EstateSales.org 网上遗产拍卖","https://estatesales.org/online-auctions?loc="+s2],["EstateSales.net 本地遗产拍卖",nb.zip&&nb.st&&nb.city?"https://www.estatesales.net/"+nb.st+"/"+nb.city.replace(/\s+/g,"-")+"/"+nb.zip:"https://www.estatesales.net/"],["MaxSold 清屋拍卖","https://maxsold.com/"],["PropertyRoom 警方拍卖","https://www.propertyroom.com/"],["BidProwl 拍卖聚合","https://bidprowl.com/"]]
+  };
+};
+const storageLinks=()=>{
+  const sn=STN[(nb.st||"CA").toUpperCase()]||"california",cs=slug(nb.city||"");
+  const [a,b]=near2(nb.lat,nb.lon),g={cl:"sss",q:"\"storage auction\"|\"storage unit\"|\"abandoned storage\"",max:0,id:"stor"};
+  const main=[["Lockerfox · "+(nb.st||"CA")+" 全州","https://www.lockerfox.com/storage-auctions/us/"+sn+"/","buy"]];
+  if(cs)main.push(["Lockerfox · "+nb.city,"https://www.lockerfox.com/storage-auctions/us/"+sn+"/"+cs+"/"]);
+  main.push(["StorageTreasures","https://www.storagetreasures.com/"]);
+  const more=[["Lockerfox 本州拍卖日程","https://www.lockerfox.com/storage-auctions/us/"+sn+"/schedule"],["StorageAuctions.com","https://www.storageauctions.com/"],["AuctionZip 本州拍卖","https://www.auctionzip.com/"+(nb.st||"CA").toLowerCase()+".html"],["Craigslist 仓库甩卖 · "+a.c[1],clUrl(a.c[0],g)],["地图：附近的自助仓库","https://www.google.com/maps/search/self+storage/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]];
+  return {main,more};
+};
+const renderAuc=()=>{
+  const ks=$("akw");if(!ks.options.length)ks.innerHTML=AKW.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  ks.value=ak.kw;$("abk").checked=ak.bk;
+  $("lots").innerHTML=LOTS.map(h=>{
+    const main=[[lotEbay(h,"auc"),"eBay 拍卖·快结束","buy"],[lotEbay(h,"buy"),"eBay 一口价"],[lotEbay(h,"sold"),"eBay 成交价"]];
+    return `<article class="hunt"><header><h3>${esc(h.name)}</h3><label class="price">≤ $<input type="number" min="1" step="5" data-h="${h.id}" value="${llim(h)}" aria-label="${esc(h.name)} 最高价格"></label></header>
+      <p>${esc(h.desc)}</p>${h.who&&st.who?`<div class="who">只看：${esc(st.who)}</div>`:""}
+      <div class="go">${main.map(([u,t,k])=>A(u,t,k)).join("")}</div>
+      <div class="tip">${esc(h.tip)}</div></article>`;
+  }).join("");
+  const H=houseLinks(),k=akw();
+  $("houses").innerHTML=`<article class="hunt hot"><header><div><span class="badge">搜：${esc(k)}</span><h3>拍卖行和遗产拍卖</h3></div></header>
+    <p>拍卖行把一个人的整套收藏拆成一批批拍，很多是不懂卡的家属送来的，起拍价常常只有几块钱。</p>
+    <div class="go">${H.main.map(([t,u,c])=>A(u,t,c)).join("")}</div>
+    <details class="more"><summary>更多网站（${H.more.length} 个）</summary><div class="links">${H.more.map(([t,u])=>A(u,t)).join("")}</div></details>
+    <div class="tip">成交价上还要加买家佣金（一般 15–25%）和运费；只能自提的拍品先看地点。打开列表页后点“扫卡书签”，可能有卡的会被红框标出来。</div></article>`;
+  const S=storageLinks();
+  $("storage").innerHTML=`<article class="hunt"><header><div><span class="badge">📍 ${esc(nb.label)}</span><h3>仓库（储物柜）拍卖</h3></div></header>
+    <p>欠租的储物柜整间一起拍，只能看几张照片、不能翻箱。偶尔整柜都是某人多年的卡收藏。</p>
+    <div class="go">${S.main.map(([t,u,c])=>A(u,t,c)).join("")}</div>
+    <div class="links">${S.more.map(([t,u])=>A(u,t.replace(/^地图：/,""))).join("")}</div>
+    <div class="tip">在照片里找：白色长条卡盒、卡册、toploader、评级卡、没拆的卡盒。赢了要在规定时间内（通常两三天）自己把整间清空，常要交清洁押金，Lockerfox 还收 15% 买家佣金。打开列表后点“扫卡书签”先筛一遍描述。</div></article>`;
+};
+$("af").addEventListener("change",e=>{if(e.target.id==="akw")ak.kw=e.target.value;if(e.target.id==="abk")ak.bk=e.target.checked;asave();renderAuc();});
+$("af").addEventListener("submit",e=>e.preventDefault());
+$("lots").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};try{localStorage.setItem("hunter2",JSON.stringify(st));}catch(x){}renderAuc();});
+
+const VIEWS=["cards","near","auc","tools"];
 const show=()=>{
   let v=(location.hash||"").slice(1);
   if(!VIEWS.includes(v)){try{v=localStorage.getItem("hunter-tab")||"cards";}catch(e){v="cards";}if(!VIEWS.includes(v))v="cards";}
@@ -543,6 +706,12 @@ $("bmview").textContent=bm;
 $("copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(bm);$("copied").textContent="已复制";}
   catch(e){$("copied").textContent="复制失败：请手动全选上面的代码复制";}
+});
+const bm2="javascript:"+$("bm2").textContent.split("\n").map(s=>s.trim()).join("");
+$("bmview2").textContent=bm2;
+$("copy2").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(bm2);$("copied2").textContent="已复制";}
+  catch(e){$("copied2").textContent="复制失败：请手动全选上面的代码复制";}
 });
 $("f").addEventListener("input",render);
 $("hunts").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};render();});
