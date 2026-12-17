@@ -33,9 +33,18 @@
 
 在 Claude 里预览时浏览器不允许定位，用上面的 GitHub 网页地址打开就能自动定位。
 
-## 三、仓库拍卖 / 遗产拍卖捡漏
+## 三、外行在卖（不在 eBay）
 
-- **eBay 上没人注意的整批卡**：仓库 / 遗产 / 阁楼里翻出来的卡、自称没翻过（unsearched）的整批、卡册鞋盒长盒整批、标题拼错的卡（toops、crome、bowmen、refactor……别人搜不到）。默认按拍卖快结束排。
+不懂卡的人卖东西不会去 eBay 查价，标题只写 “old baseball cards”、“box of cards”。这一页先搜这些人卖东西的地方：
+
+- **本地外行卖家**：Facebook Marketplace、OfferUp、Craigslist（含免费区）、Nextdoor，按最新排、可设最高价。
+- **网上的外行**：Mercari、Poshmark、Depop、ShopGoodwill。
+- **线下去翻**：车库甩卖、遗产甩卖，地图上附近的二手店、Goodwill、典当行、跳蚤市场、古董市场、露天集市。
+- **贴收卡广告**：一键复制英文“收旧卡”广告，发到 Craigslist、Nextdoor、Facebook 本地群，让清仓的人来找你。
+
+下面还有：
+
+- **eBay 上的整批卡（放最后）**：仓库 / 遗产 / 阁楼里翻出来的卡、自称没翻过（unsearched）的整批、卡册鞋盒长盒整批、标题拼错的卡（toops、crome、bowmen、refactor……别人搜不到）。默认按拍卖快结束排。
 - **拍卖行和遗产拍卖**：HiBid、LiveAuctioneers、Invaluable、ShopGoodwill、GovDeals（政府清仓）、AuctionZip 体育卡专场、EstateSales.org / EstateSales.net、MaxSold、PropertyRoom（警方拍卖）、BidProwl（拍卖聚合）。可以选搜“球星卡 / 篮球卡 / 整批收藏 / 未拆卡盒 / 签字卡”，填了球员名字会一起带上。
 - **附近的仓库（储物柜）拍卖**：按你的位置打开 Lockerfox（本州、本城、拍卖日程）、StorageTreasures、StorageAuctions.com、AuctionZip 本州拍卖、Craigslist 仓库甩卖和附近的自助仓库。
 
@@ -45,7 +54,7 @@
 
 ## 怎么用
 
-页面分四个标签：**找卡**、**附近二手**、**仓库拍卖**、**书签和避坑**。每张卡片点红色按钮就行，其他网站在“更多网站”里。附近二手先点想找的类别，再点链接。
+页面分四个标签：**找卡**、**附近二手**、**外行在卖**、**书签和避坑**。每张卡片点红色按钮就行，其他网站在“更多网站”里。附近二手先点想找的类别，再点链接。
 
 页面里还有一个“比价书签”：存成浏览器书签后，在 eBay 搜索结果页点一下，会按总价排序，并自动标出兑换卡、1/1、印刷版、SuperFractor、“疑似标错”的假 1/1，以及“没写平行·看图”的兑换卡。勾上**看图模式**，整页变成大图墙，直接读卡面 “You are due to receive a …” 那一行。
 

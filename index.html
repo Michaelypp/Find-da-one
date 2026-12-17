@@ -93,7 +93,7 @@ h2.gap{margin-top:32px}
     <nav class="tabs" aria-label="页面">
       <a href="#cards" data-tab="cards">找卡</a>
       <a href="#near" data-tab="near">附近二手</a>
-      <a href="#auc" data-tab="auc">仓库拍卖</a>
+      <a href="#auc" data-tab="auc">外行在卖</a>
       <a href="#tools" data-tab="tools">书签和避坑</a>
     </nav>
   </div>
@@ -139,17 +139,21 @@ h2.gap{margin-top:32px}
 
 <section class="view band" id="v-auc" data-view="auc">
   <form class="filters" id="af">
-    <label class="kw">拍卖行搜什么<select id="akw"></select></label>
     <div class="chips">
-      <label class="chip"><input type="checkbox" id="abk" checked><span>只看篮球</span></label>
+      <label class="kw">外行会怎么写<select id="akw"></select></label>
+      <label class="kw">最高 $<input type="number" id="amax" min="1" step="5" style="width:96px;flex:none"></label>
+      <label class="chip"><input type="checkbox" id="abk" checked><span>拍卖行只看篮球</span></label>
     </div>
   </form>
-  <h2>eBay 上没人注意的整批卡</h2>
-  <div class="hunts" id="lots"></div>
+  <p class="note">不懂卡的人卖东西，不会去 eBay 查价，标题也不会写 “Refractor /99”，只会写 “old baseball cards”、“box of cards”。这一页只搜这些人卖东西的地方。</p>
+  <h2>外行卖家：本地二手、网上清衣柜、线下二手店</h2>
+  <div class="hunts" id="lay"></div>
   <h2 class="gap">拍卖行 · 遗产拍卖 · 政府和警方拍卖</h2>
   <div class="hunts" id="houses"></div>
   <h2 class="gap">附近的仓库（储物柜）拍卖</h2>
   <div class="hunts" id="storage"></div>
+  <h2 class="gap">eBay 上的整批卡（懂行的人多，放最后）</h2>
+  <div class="hunts" id="lots"></div>
   <p class="note foot">位置和范围跟“附近二手”共用，在那一页定位或改邮编。想一键筛出拍卖页上可能有卡的拍品，用 <a href="#tools">书签和避坑</a> 里的“扫卡书签”。</p>
 </section>
 
@@ -583,8 +587,8 @@ const LOTS=[
    desc:"标题拼错了，正常搜索搜不到，出价的人很少。拍卖快结束还没人出价的最容易捡到。",
    tip:"只看拍卖、按快结束排。设好最高价，最后一分钟出价。"}
 ];
-const AKW=[["sports cards","球星卡（全部）"],["basketball cards","篮球卡"],["card collection","整批收藏"],["topps","Topps"],["unopened box cards","未拆卡盒"],["autograph card","签字卡"]];
-let ak={kw:AKW[0][0],bk:true};
+const AKW=[["sports cards","sports cards（球星卡）"],["baseball cards","baseball cards（外行把所有球星卡都叫这个）"],["basketball cards","basketball cards（篮球卡）"],["card collection","card collection（整批收藏）"],["old cards","old cards（老卡）"],["box of cards","box of cards（一箱卡）"],["binder cards","binder cards（一本卡册）"],["cards lot","cards lot（一批卡）"]];
+let ak={kw:AKW[0][0],bk:true,max:100};
 try{const s=JSON.parse(localStorage.getItem("hunter-auc")||"null");if(s)ak={...ak,...s};}catch(e){}
 const asave=()=>{try{localStorage.setItem("hunter-auc",JSON.stringify(ak));}catch(e){}};
 const llim=h=>+(st.max[h.id]||h.def);
@@ -599,7 +603,19 @@ const lotEbay=(h,mode)=>{
   if(st.us)p.set("LH_PrefLoc","1");
   return "https://www.ebay.com/sch/i.html?"+p.toString();
 };
-const akw=()=>{let k=(st.who?st.who+" ":"")+ak.kw;if(ak.bk&&!/basketball/.test(k)&&ak.kw!=="topps")k=k.replace("sports cards","basketball cards");if(ak.bk&&ak.kw==="topps")k+=" basketball";return k.trim();};
+const akw=()=>{let k=(st.who?st.who+" ":"")+ak.kw;if(ak.bk)k=k.replace(/sports cards|baseball cards/,"basketball cards");return k.trim();};
+const MAPS=(list)=>list.map(([m,t])=>["地图："+t,"https://www.google.com/maps/search/"+encodeURIComponent(m)+"/@"+nb.lat.toFixed(4)+","+nb.lon.toFixed(4)+",12z"]);
+const adText=()=>"Buying sports card collections - baseball, basketball, football, any year. Binders, shoeboxes, old boxes from the garage or attic, even if you think they're worthless. Cash, quick pickup around "+(nb.city||"town")+". Text me a photo of what you have.";
+const layLinks=()=>{
+  const k=ak.kw,e=encodeURIComponent(k),mx=+ak.max||0,mi=nb.rad,[a,b]=near2(nb.lat,nb.lon);
+  const c={cl:"sss",q:'"'+k+'"',max:mx,id:"lay"};
+  const local=[["Facebook Marketplace","https://www.facebook.com/marketplace/search/?query="+e+(mx?"&maxPrice="+mx:"")+"&radius="+Math.round(mi*1.609)+"&sortBy=creation_time_descend","buy"],["OfferUp","https://offerup.com/search?q="+e+(mx?"&price_max="+mx:"")+"&radius="+mi],["Craigslist · "+a.c[1],clUrl(a.c[0],c)]];
+  const local2=[];if(b&&b.d<160)local2.push(["Craigslist · "+b.c[1],clUrl(b.c[0],c)]);local2.push(["Nextdoor 邻居","https://nextdoor.com/for_sale_and_free/"]);local2.push(["Craigslist 免费区 · "+a.c[1],clUrl(a.c[0],{cl:"zip",q:"cards",max:0,id:"layfree"})]);
+  const net=[["Mercari","https://www.mercari.com/search/?keyword="+e+"&itemStatuses=1","buy"],["Poshmark","https://poshmark.com/search?query="+e+"&type=listings"],["Depop","https://www.depop.com/search/?q="+e],["ShopGoodwill",sgw(k,mx)]];
+  const off=[["Craigslist 车库甩卖 · "+a.c[1],clUrl(a.c[0],{cl:"gms",q:"",max:0,id:"gms"}),"buy"],["EstateSales.net 遗产甩卖",nb.zip&&nb.st&&nb.city?"https://www.estatesales.net/"+nb.st+"/"+nb.city.replace(/\s+/g,"-")+"/"+nb.zip:"https://www.estatesales.net/"]];
+  const maps=MAPS([["thrift store","二手店"],["goodwill","Goodwill"],["pawn shop","典当行"],["flea market","跳蚤市场"],["antique mall","古董市场"],["swap meet","露天集市"]]);
+  return {local,local2,net,off,maps};
+};
 const houseLinks=()=>{
   const k=akw(),e=encodeURIComponent(k),s2=(nb.st||"CA").toLowerCase();
   return {
@@ -618,7 +634,27 @@ const storageLinks=()=>{
 };
 const renderAuc=()=>{
   const ks=$("akw");if(!ks.options.length)ks.innerHTML=AKW.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
-  ks.value=ak.kw;$("abk").checked=ak.bk;
+  if(!AKW.some(x=>x[0]===ak.kw))ak.kw=AKW[0][0];
+  ks.value=ak.kw;$("abk").checked=ak.bk;$("amax").value=ak.max||"";
+  const L=layLinks(),go=x=>x.map(([t,u,c])=>A(u,t,c)).join(""),ln=x=>x.map(([t,u])=>A(u,t.replace(/^地图：/,""))).join("");
+  $("lay").innerHTML=`<article class="hunt hot"><header><div><span class="badge">最容易捡漏</span><h3>本地外行卖家</h3></div></header>
+    <p>清车库、搬家、孩子长大了不玩的，在这几个地方随手一挂，价格是拍脑袋定的。按最新排，新货出来谁先联系谁拿到。</p>
+    <div class="go">${go(L.local)}</div><div class="links">${ln(L.local2)}</div>
+    <div class="tip">上面几个词轮着搜，外行把篮球卡也叫 “baseball cards”。在 Facebook 和 OfferUp 打开这个搜索后点“保存搜索/提醒”，有新货手机会推送。见面先翻一遍再给钱。</div></article>
+  <article class="hunt"><header><h3>网上的外行（寄过来）</h3></header>
+    <p>Poshmark、Depop 上卖卡的多是清衣柜顺手挂的；Goodwill 的卡是员工随手打包上拍，都不查价。</p>
+    <div class="go">${go(L.net)}</div>
+    <div class="tip">看照片找评级卡、闪卡和编号卡。标题越含糊越好，写得很专业的多半是懂行的。</div></article>
+  <article class="hunt"><header><h3>线下去翻</h3></header>
+    <p>二手店、典当行、跳蚤市场、车库甩卖、遗产甩卖，这些地方的人最不懂卡。</p>
+    <div class="go">${go(L.off)}</div><div class="links">${ln(L.maps)}</div>
+    <div class="tip">二手店的卡一般在玩具区或收银台旁边的玻璃柜；跳蚤市场一开门就去；遗产甩卖直接问 “Any sports cards?”，常常在车库箱子里还没摆出来。</div></article>
+  <article class="hunt"><header><h3>让他们来找你：贴收卡广告</h3></header>
+    <p>就像收废品：贴一条“收旧卡”，清仓的人会自己找上门，你先看到整批。</p>
+    <pre id="adtext">${esc(adText())}</pre>
+    <div class="bar"><button type="button" id="adcopy">复制广告</button><span class="ok" id="adok" role="status"></span></div>
+    <div class="links">${A("https://post.craigslist.org/","Craigslist 发帖（选 wanted）")}${A("https://nextdoor.com/","Nextdoor 发帖")}${A("https://www.facebook.com/groups/search/groups/?q="+encodeURIComponent((nb.city||"")+" buy sell trade"),"Facebook 本地买卖群")}</div>
+    <div class="tip">价格给公道一点。口碑好了，别人家里清仓会先想到你。</div></article>`;
   $("lots").innerHTML=LOTS.map(h=>{
     const main=[[lotEbay(h,"auc"),"eBay 拍卖·快结束","buy"],[lotEbay(h,"buy"),"eBay 一口价"],[lotEbay(h,"sold"),"eBay 成交价"]];
     return `<article class="hunt"><header><h3>${esc(h.name)}</h3><label class="price">≤ $<input type="number" min="1" step="5" data-h="${h.id}" value="${llim(h)}" aria-label="${esc(h.name)} 最高价格"></label></header>
@@ -639,7 +675,8 @@ const renderAuc=()=>{
     <div class="links">${S.more.map(([t,u])=>A(u,t.replace(/^地图：/,""))).join("")}</div>
     <div class="tip">在照片里找：白色长条卡盒、卡册、toploader、评级卡、没拆的卡盒。赢了要在规定时间内（通常两三天）自己把整间清空，常要交清洁押金，Lockerfox 还收 15% 买家佣金。打开列表后点“扫卡书签”先筛一遍描述。</div></article>`;
 };
-$("af").addEventListener("change",e=>{if(e.target.id==="akw")ak.kw=e.target.value;if(e.target.id==="abk")ak.bk=e.target.checked;asave();renderAuc();});
+$("af").addEventListener("change",e=>{if(e.target.id==="akw")ak.kw=e.target.value;if(e.target.id==="abk")ak.bk=e.target.checked;if(e.target.id==="amax")ak.max=Math.max(0,+e.target.value||0);asave();renderAuc();});
+$("lay").addEventListener("click",async e=>{if(e.target.id!=="adcopy")return;try{await navigator.clipboard.writeText(adText());$("adok").textContent="已复制";}catch(x){$("adok").textContent="复制失败：长按上面的文字复制";}});
 $("af").addEventListener("submit",e=>e.preventDefault());
 $("lots").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;st.max={...st.max,[i.dataset.h]:Math.max(1,+i.value||1)};try{localStorage.setItem("hunter2",JSON.stringify(st));}catch(x){}renderAuc();});
 
